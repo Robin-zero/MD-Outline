@@ -1,12 +1,16 @@
+:root {
+  --md-outline-width: 320px;
+  --md-outline-collapsed-width: 44px;
+}
+
 #__md-outline-wrapper {
   position: fixed;
   top: 0;
   right: 0;
   height: 100vh;
-  width: 320px;
+  width: var(--md-outline-width);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 12px 10px;
   box-sizing: border-box;
   border-left: 1px solid var(--vscode-panel-border);
   background: color-mix(in srgb, var(--vscode-editor-background) 90%, #000 10%);
@@ -15,23 +19,73 @@
 }
 
 body.md-outline-visible .markdown-body {
-  max-width: calc(100% - 320px);
-  margin-right: 320px !important;
+  max-width: calc(100% - var(--md-outline-width));
+  margin-right: var(--md-outline-width) !important;
   box-sizing: border-box;
 }
 
+body.md-outline-visible.md-outline-collapsed .markdown-body {
+  max-width: calc(100% - var(--md-outline-collapsed-width));
+  margin-right: var(--md-outline-collapsed-width) !important;
+}
+
+#__md-outline-resizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 100%;
+  cursor: ew-resize;
+  background: transparent;
+}
+
+#__md-outline-resizer:hover,
+body.md-outline-resizing #__md-outline-resizer {
+  background: color-mix(in srgb, var(--vscode-focusBorder) 45%, transparent);
+}
+
+#__md-outline-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 10px 8px;
+  background: inherit;
+  z-index: 1;
+}
+
 #__md-outline-title {
-  margin: 2px 8px 10px;
   font-size: 11px;
   letter-spacing: 0.4px;
   text-transform: uppercase;
   opacity: 0.7;
 }
 
+#__md-outline-toggle {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#__md-outline-toggle:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+#__md-outline-toggle:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
 #__md-outline-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 10px 12px;
 }
 
 .md-outline-item {
@@ -105,4 +159,25 @@ body.md-outline-visible .markdown-body {
 .md-outline-level-6 {
   padding-left: 70px;
   opacity: 0.75;
+}
+
+body.md-outline-visible.md-outline-collapsed #__md-outline-wrapper {
+  width: var(--md-outline-collapsed-width);
+}
+
+body.md-outline-visible.md-outline-collapsed #__md-outline-title,
+body.md-outline-visible.md-outline-collapsed #__md-outline-list {
+  display: none;
+}
+
+body.md-outline-visible.md-outline-collapsed #__md-outline-header {
+  justify-content: center;
+  padding: 8px 4px;
+}
+
+body.md-outline-visible.md-outline-collapsed #__md-outline-toggle {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  padding: 8px 3px;
+  min-height: 72px;
 }

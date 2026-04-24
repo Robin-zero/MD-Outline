@@ -1,17 +1,94 @@
 (function () {
   const WRAPPER_ID = "__md-outline-wrapper";
+  const HEADER_ID = "__md-outline-header";
   const TITLE_ID = "__md-outline-title";
+  const TOGGLE_ID = "__md-outline-toggle";
+  const RESIZER_ID = "__md-outline-resizer";
   const LIST_ID = "__md-outline-list";
   const LAYOUT_CLASS = "md-outline-visible";
+  const COLLAPSED_CLASS = "md-outline-collapsed";
   const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6";
+  const STORAGE_KEY_WIDTH = "md-outline-width";
+  const STORAGE_KEY_COLLAPSED = "md-outline-collapsed";
+  const DEFAULT_WIDTH = 320;
+  const MIN_WIDTH = 220;
+  const MAX_WIDTH = 560;
+
   let observer = null;
+  let resizeState = null;
 
   function hasRenderableHeadings() {
     return document.querySelector(HEADING_SELECTOR) !== null;
   }
 
-  function enableLayoutClass() {
-    document.body.classList.add(LAYOUT_CLASS);
+  function parseStoredWidth() {
+    const raw = localStorage.getItem(STORAGE_KEY_WIDTH);
+    const parsed = raw ? Number(raw) : DEFAULT_WIDTH;
+    if (!Number.isFinite(parsed)) {
+      return DEFAULT_WIDTH;
+    }
+    return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, parsed));
+  }
+
+  function isCollapsed() {
+    return localStorage.getItem(STORAGE_KEY_COLLAPSED) === "1";
+  }
+
+  function setCollapsed(collapsed) {
+    if (collapsed) {
+      localStorage.setItem(STORAGE_KEY_COLLAPSED, "1");
+      document.body.classList.add(COLLAPSED_CLASS);
+    } else {
+      localStorage.setItem(STORAGE_KEY_COLLAPSED, "0");
+      document.body.classList.remove(COLLAPSED_CLASS);
+    }
+    updateToggleLabel();
+  }
+
+  function updateToggleLabel() {
+    const button = document.getElementById(TOGGLE_ID);
+    if (!button) {
+      return;
+    }
+
+    const collapsed = document.body.classList.contains(COLLAPSED_CLASS);
+    button.textContent = collapsed ? "展开" : "收起";
+    button.title = collapsed ? "展开大纲面板" : "收起大纲面板";
+    button.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  }
+
+  function setOutlineWidth(width) {
+    const clamped = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
+    document.documentElement.style.setProperty("--md-outline-width", clamped + "px");
+    localStorage.setItem(STORAGE_KEY_WIDTH, String(clamped));
+  }
+
+  function createHeader() {
+    const header = document.createElement("div");
+    header.id = HEADER_ID;
+
+    const title = document.createElement("div");
+    title.id = TITLE_ID;
+    title.textContent = "Markdown Outline";
+
+    const toggle = document.createElement("button");
+    toggle.id = TOGGLE_ID;
+    toggle.type = "button";
+    toggle.addEventListener("click", function () {
+      setCollapsed(!document.body.classList.contains(COLLAPSED_CLASS));
+    });
+
+    header.appendChild(title);
+    header.appendChild(toggle);
+    return header;
+  }
+
+  function createResizer() {
+    const resizer = document.createElement("div");
+    resizer.id = RESIZER_ID;
+    resizer.title = "拖动调整大纲宽度";
+    resizer.addEventListener("mousedown", handleResizeStart);
+    return resizer;
   }
 
   function ensureOutlineContainer() {
@@ -23,22 +100,14 @@
     wrapper = document.createElement("aside");
     wrapper.id = WRAPPER_ID;
 
-    const title = document.createElement("div");
-    title.id = TITLE_ID;
-    title.textContent = "Markdown Outline";
-
+    const header = createHeader();
     const list = document.createElement("ul");
     list.id = LIST_ID;
 
-    wrapper.appendChild(title);
+    wrapper.appendChild(createResizer());
+    wrapper.appendChild(header);
     wrapper.appendChild(list);
-
-    const article = document.querySelector(".markdown-body");
-    if (article && article.parentElement) {
-      article.parentElement.insertBefore(wrapper, article.nextSibling);
-    } else {
-      document.body.appendChild(wrapper);
-    }
+    document.body.appendChild(wrapper);
 
     return wrapper;
   }
@@ -58,6 +127,7 @@
         existing.remove();
       }
       document.body.classList.remove(LAYOUT_CLASS);
+      document.body.classList.remove(COLLAPSED_CLASS);
       if (observer) {
         observer.observe(document.body, {
           childList: true,
@@ -67,7 +137,7 @@
       return;
     }
 
-    enableLayoutClass();
+    document.body.classList.add(LAYOUT_CLASS);
     const wrapper = ensureOutlineContainer();
     const list = wrapper.querySelector("#" + LIST_ID);
     if (!list) {
@@ -91,7 +161,6 @@
         return;
       }
 
-      // 为未带 id 的标题生成稳定 id，供目录点击定位。
       if (!heading.id) {
         heading.id = "md-outline-heading-" + index;
       }
@@ -124,12 +193,50 @@
       list.appendChild(li);
     });
 
+    updateToggleLabel();
     if (observer) {
       observer.observe(document.body, {
         childList: true,
         subtree: true
       });
     }
+  }
+
+  function handleResizeStart(event) {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+
+    const wrapper = document.getElementById(WRAPPER_ID);
+    if (!wrapper) {
+      return;
+    }
+
+    const rect = wrapper.getBoundingClientRect();
+    resizeState = {
+      startX: event.clientX,
+      startWidth: rect.width
+    };
+
+    document.body.classList.add("md-outline-resizing");
+    window.addEventListener("mousemove", handleResizeMove);
+    window.addEventListener("mouseup", handleResizeEnd);
+  }
+
+  function handleResizeMove(event) {
+    if (!resizeState) {
+      return;
+    }
+    const delta = resizeState.startX - event.clientX;
+    setOutlineWidth(resizeState.startWidth + delta);
+  }
+
+  function handleResizeEnd() {
+    resizeState = null;
+    document.body.classList.remove("md-outline-resizing");
+    window.removeEventListener("mousemove", handleResizeMove);
+    window.removeEventListener("mouseup", handleResizeEnd);
   }
 
   let timer = null;
@@ -142,11 +249,21 @@
     }, 120);
   }
 
+  function initializeState() {
+    setOutlineWidth(parseStoredWidth());
+    if (isCollapsed()) {
+      document.body.classList.add(COLLAPSED_CLASS);
+    } else {
+      document.body.classList.remove(COLLAPSED_CLASS);
+    }
+  }
+
   observer = new MutationObserver(function () {
     scheduleRebuild();
   });
 
   function start() {
+    initializeState();
     rebuildOutline();
   }
 
