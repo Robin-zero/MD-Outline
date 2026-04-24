@@ -1,0 +1,54 @@
+{
+  "name": "markdown-outline",
+  "displayName": "Markdown Outline",
+  "description": "Markdown outline for editor and preview with click-to-jump.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onView:markdownOutline.view",
+    "onCommand:markdownOutline.reveal"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "markdownOutline.reveal",
+        "title": "Markdown Outline: Reveal Heading"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "markdownOutline.view",
+          "name": "Markdown Outline",
+          "when": "resourceLangId == markdown"
+        }
+      ]
+    },
+    "markdown.previewStyles": [
+      "./media/preview-outline.css"
+    ],
+    "markdown.previewScripts": [
+      "./media/preview-outline.js"
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "pretest": "npm run compile",
+    "test": "node ./dist/test/outlineParser.test.js",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.5.4"
+  }
+}
