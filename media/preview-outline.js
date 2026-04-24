@@ -2,8 +2,17 @@
   const WRAPPER_ID = "__md-outline-wrapper";
   const TITLE_ID = "__md-outline-title";
   const LIST_ID = "__md-outline-list";
+  const LAYOUT_CLASS = "md-outline-visible";
   const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6";
   let observer = null;
+
+  function hasRenderableHeadings() {
+    return document.querySelector(HEADING_SELECTOR) !== null;
+  }
+
+  function enableLayoutClass() {
+    document.body.classList.add(LAYOUT_CLASS);
+  }
 
   function ensureOutlineContainer() {
     let wrapper = document.getElementById(WRAPPER_ID);
@@ -24,14 +33,13 @@
     wrapper.appendChild(title);
     wrapper.appendChild(list);
 
-    const markdownBody = document.querySelector(".markdown-body");
-    if (markdownBody && markdownBody.parentElement) {
-      markdownBody.parentElement.insertBefore(wrapper, markdownBody.nextSibling);
+    const article = document.querySelector(".markdown-body");
+    if (article && article.parentElement) {
+      article.parentElement.insertBefore(wrapper, article.nextSibling);
     } else {
       document.body.appendChild(wrapper);
     }
 
-    document.body.classList.add("md-outline-visible");
     return wrapper;
   }
 
@@ -44,6 +52,22 @@
       observer.disconnect();
     }
 
+    if (!hasRenderableHeadings()) {
+      const existing = document.getElementById(WRAPPER_ID);
+      if (existing) {
+        existing.remove();
+      }
+      document.body.classList.remove(LAYOUT_CLASS);
+      if (observer) {
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true
+        });
+      }
+      return;
+    }
+
+    enableLayoutClass();
     const wrapper = ensureOutlineContainer();
     const list = wrapper.querySelector("#" + LIST_ID);
     if (!list) {

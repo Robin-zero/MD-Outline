@@ -41,27 +41,7 @@ export function activate(context: vscode.ExtensionContext): void {
     provider.onDocumentChanged(event.document);
   });
 
-  const openVisibleMarkdownFromWorkspace = async (): Promise<void> => {
-    if (vscode.window.activeTextEditor?.document.languageId === "markdown") {
-      return;
-    }
-
-    const files = await vscode.workspace.findFiles("**/*.md", "**/node_modules/**", 1);
-    if (files.length === 0) {
-      return;
-    }
-
-    const document = await vscode.workspace.openTextDocument(files[0]);
-    await vscode.window.showTextDocument(document, {
-      preserveFocus: true,
-      preview: true,
-      viewColumn: vscode.ViewColumn.Active
-    });
-  };
-
-  void openVisibleMarkdownFromWorkspace().finally(() => {
-    refreshFromActiveEditor();
-  });
+  refreshFromActiveEditor();
 
   context.subscriptions.push(
     treeView,
