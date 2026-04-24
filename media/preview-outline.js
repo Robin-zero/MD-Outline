@@ -1,275 +1,319 @@
-(function () {
-  const WRAPPER_ID = "__md-outline-wrapper";
-  const HEADER_ID = "__md-outline-header";
-  const TITLE_ID = "__md-outline-title";
-  const TOGGLE_ID = "__md-outline-toggle";
-  const RESIZER_ID = "__md-outline-resizer";
-  const LIST_ID = "__md-outline-list";
-  const LAYOUT_CLASS = "md-outline-visible";
-  const COLLAPSED_CLASS = "md-outline-collapsed";
-  const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6";
-  const STORAGE_KEY_WIDTH = "md-outline-width";
-  const STORAGE_KEY_COLLAPSED = "md-outline-collapsed";
-  const DEFAULT_WIDTH = 320;
-  const MIN_WIDTH = 220;
-  const MAX_WIDTH = 560;
+(() => {
+	const WRAPPER_ID = "__md-outline-wrapper";
+	const HEADER_ID = "__md-outline-header";
+	const TITLE_ID = "__md-outline-title";
+	const TOGGLE_ID = "__md-outline-toggle";
+	const RESIZER_ID = "__md-outline-resizer";
+	const LIST_ID = "__md-outline-list";
+	const LAYOUT_CLASS = "md-outline-visible";
+	const COLLAPSED_CLASS = "md-outline-collapsed";
+	const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6";
+	const STORAGE_KEY_WIDTH = "md-outline-width";
+	const STORAGE_KEY_COLLAPSED = "md-outline-collapsed";
+	const DEFAULT_WIDTH = 320;
+	const MIN_WIDTH = 220;
+	const MAX_WIDTH = 560;
+	const MESSAGES = {
+		en: {
+			title: "Markdown Outline",
+			collapse: "Collapse outline panel",
+			expand: "Expand outline panel",
+			resize: "Drag to resize outline width",
+		},
+		zh: {
+			title: "Markdown 大纲",
+			collapse: "收起大纲面板",
+			expand: "展开大纲面板",
+			resize: "拖动调整大纲宽度",
+		},
+	};
 
-  let observer = null;
-  let resizeState = null;
+	let observer = null;
+	let resizeState = null;
+	const message = MESSAGES[resolveLocale()];
 
-  function hasRenderableHeadings() {
-    return document.querySelector(HEADING_SELECTOR) !== null;
-  }
+	function resolveLocale() {
+		const candidates = [];
+		if (document.documentElement && document.documentElement.lang) {
+			candidates.push(document.documentElement.lang);
+		}
+		if (typeof navigator !== "undefined" && navigator.language) {
+			candidates.push(navigator.language);
+		}
+		if (
+			typeof navigator !== "undefined" &&
+			Array.isArray(navigator.languages)
+		) {
+			candidates.push.apply(candidates, navigator.languages);
+		}
 
-  function parseStoredWidth() {
-    const raw = localStorage.getItem(STORAGE_KEY_WIDTH);
-    const parsed = raw ? Number(raw) : DEFAULT_WIDTH;
-    if (!Number.isFinite(parsed)) {
-      return DEFAULT_WIDTH;
-    }
-    return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, parsed));
-  }
+		const hasChinese = candidates.some((locale) =>
+			/^zh(?:[-_]|$)/i.test(String(locale || "").trim()),
+		);
 
-  function isCollapsed() {
-    return localStorage.getItem(STORAGE_KEY_COLLAPSED) === "1";
-  }
+		return hasChinese ? "zh" : "en";
+	}
 
-  function setCollapsed(collapsed) {
-    if (collapsed) {
-      localStorage.setItem(STORAGE_KEY_COLLAPSED, "1");
-      document.body.classList.add(COLLAPSED_CLASS);
-    } else {
-      localStorage.setItem(STORAGE_KEY_COLLAPSED, "0");
-      document.body.classList.remove(COLLAPSED_CLASS);
-    }
-    updateToggleLabel();
-  }
+	function hasRenderableHeadings() {
+		return document.querySelector(HEADING_SELECTOR) !== null;
+	}
 
-  function updateToggleLabel() {
-    const button = document.getElementById(TOGGLE_ID);
-    if (!button) {
-      return;
-    }
+	function parseStoredWidth() {
+		const raw = localStorage.getItem(STORAGE_KEY_WIDTH);
+		const parsed = raw ? Number(raw) : DEFAULT_WIDTH;
+		if (!Number.isFinite(parsed)) {
+			return DEFAULT_WIDTH;
+		}
+		return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, parsed));
+	}
 
-    const collapsed = document.body.classList.contains(COLLAPSED_CLASS);
-    button.textContent = collapsed ? "展开" : "收起";
-    button.title = collapsed ? "展开大纲面板" : "收起大纲面板";
-    button.setAttribute("aria-expanded", collapsed ? "false" : "true");
-  }
+	function isCollapsed() {
+		return localStorage.getItem(STORAGE_KEY_COLLAPSED) === "1";
+	}
 
-  function setOutlineWidth(width) {
-    const clamped = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
-    document.documentElement.style.setProperty("--md-outline-width", clamped + "px");
-    localStorage.setItem(STORAGE_KEY_WIDTH, String(clamped));
-  }
+	function setCollapsed(collapsed) {
+		if (collapsed) {
+			localStorage.setItem(STORAGE_KEY_COLLAPSED, "1");
+			document.body.classList.add(COLLAPSED_CLASS);
+		} else {
+			localStorage.setItem(STORAGE_KEY_COLLAPSED, "0");
+			document.body.classList.remove(COLLAPSED_CLASS);
+		}
+		updateToggleLabel();
+	}
 
-  function createHeader() {
-    const header = document.createElement("div");
-    header.id = HEADER_ID;
+	function updateToggleLabel() {
+		const button = document.getElementById(TOGGLE_ID);
+		if (!button) {
+			return;
+		}
 
-    const title = document.createElement("div");
-    title.id = TITLE_ID;
-    title.textContent = "Markdown Outline";
+		const collapsed = document.body.classList.contains(COLLAPSED_CLASS);
+		button.textContent = collapsed ? "«" : "»";
+		button.title = collapsed ? message.expand : message.collapse;
+		button.setAttribute(
+			"aria-label",
+			collapsed ? message.expand : message.collapse,
+		);
+		button.setAttribute("aria-expanded", collapsed ? "false" : "true");
+	}
 
-    const toggle = document.createElement("button");
-    toggle.id = TOGGLE_ID;
-    toggle.type = "button";
-    toggle.addEventListener("click", function () {
-      setCollapsed(!document.body.classList.contains(COLLAPSED_CLASS));
-    });
+	function setOutlineWidth(width) {
+		const clamped = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
+		document.documentElement.style.setProperty(
+			"--md-outline-width",
+			clamped + "px",
+		);
+		localStorage.setItem(STORAGE_KEY_WIDTH, String(clamped));
+	}
 
-    header.appendChild(title);
-    header.appendChild(toggle);
-    return header;
-  }
+	function createHeader() {
+		const header = document.createElement("div");
+		header.id = HEADER_ID;
 
-  function createResizer() {
-    const resizer = document.createElement("div");
-    resizer.id = RESIZER_ID;
-    resizer.title = "拖动调整大纲宽度";
-    resizer.addEventListener("mousedown", handleResizeStart);
-    return resizer;
-  }
+		const title = document.createElement("div");
+		title.id = TITLE_ID;
+		title.textContent = message.title;
 
-  function ensureOutlineContainer() {
-    let wrapper = document.getElementById(WRAPPER_ID);
-    if (wrapper) {
-      return wrapper;
-    }
+		const toggle = document.createElement("button");
+		toggle.id = TOGGLE_ID;
+		toggle.type = "button";
+		toggle.addEventListener("click", () => {
+			setCollapsed(!document.body.classList.contains(COLLAPSED_CLASS));
+		});
 
-    wrapper = document.createElement("aside");
-    wrapper.id = WRAPPER_ID;
+		header.appendChild(title);
+		header.appendChild(toggle);
+		return header;
+	}
 
-    const header = createHeader();
-    const list = document.createElement("ul");
-    list.id = LIST_ID;
+	function createResizer() {
+		const resizer = document.createElement("div");
+		resizer.id = RESIZER_ID;
+		resizer.title = message.resize;
+		resizer.addEventListener("mousedown", handleResizeStart);
+		return resizer;
+	}
 
-    wrapper.appendChild(createResizer());
-    wrapper.appendChild(header);
-    wrapper.appendChild(list);
-    document.body.appendChild(wrapper);
+	function ensureOutlineContainer() {
+		let wrapper = document.getElementById(WRAPPER_ID);
+		if (wrapper) {
+			return wrapper;
+		}
 
-    return wrapper;
-  }
+		wrapper = document.createElement("aside");
+		wrapper.id = WRAPPER_ID;
 
-  function getHeadingText(heading) {
-    return (heading.textContent || "").trim();
-  }
+		const header = createHeader();
+		const list = document.createElement("ul");
+		list.id = LIST_ID;
 
-  function rebuildOutline() {
-    if (observer) {
-      observer.disconnect();
-    }
+		wrapper.appendChild(createResizer());
+		wrapper.appendChild(header);
+		wrapper.appendChild(list);
+		document.body.appendChild(wrapper);
 
-    if (!hasRenderableHeadings()) {
-      const existing = document.getElementById(WRAPPER_ID);
-      if (existing) {
-        existing.remove();
-      }
-      document.body.classList.remove(LAYOUT_CLASS);
-      document.body.classList.remove(COLLAPSED_CLASS);
-      if (observer) {
-        observer.observe(document.body, {
-          childList: true,
-          subtree: true
-        });
-      }
-      return;
-    }
+		return wrapper;
+	}
 
-    document.body.classList.add(LAYOUT_CLASS);
-    const wrapper = ensureOutlineContainer();
-    const list = wrapper.querySelector("#" + LIST_ID);
-    if (!list) {
-      if (observer) {
-        observer.observe(document.body, {
-          childList: true,
-          subtree: true
-        });
-      }
-      return;
-    }
+	function getHeadingText(heading) {
+		return (heading.textContent || "").trim();
+	}
 
-    while (list.firstChild) {
-      list.removeChild(list.firstChild);
-    }
+	function rebuildOutline() {
+		if (observer) {
+			observer.disconnect();
+		}
 
-    const headings = Array.from(document.querySelectorAll(HEADING_SELECTOR));
-    headings.forEach(function (heading, index) {
-      const text = getHeadingText(heading);
-      if (!text) {
-        return;
-      }
+		if (!hasRenderableHeadings()) {
+			const existing = document.getElementById(WRAPPER_ID);
+			if (existing) {
+				existing.remove();
+			}
+			document.body.classList.remove(LAYOUT_CLASS);
+			document.body.classList.remove(COLLAPSED_CLASS);
+			if (observer) {
+				observer.observe(document.body, {
+					childList: true,
+					subtree: true,
+				});
+			}
+			return;
+		}
 
-      if (!heading.id) {
-        heading.id = "md-outline-heading-" + index;
-      }
+		document.body.classList.add(LAYOUT_CLASS);
+		const wrapper = ensureOutlineContainer();
+		const list = wrapper.querySelector("#" + LIST_ID);
+		if (!list) {
+			if (observer) {
+				observer.observe(document.body, {
+					childList: true,
+					subtree: true,
+				});
+			}
+			return;
+		}
 
-      const level = Number(heading.tagName.replace("H", "")) || 1;
-      const li = document.createElement("li");
-      li.className = "md-outline-item md-outline-level-" + level;
-      const button = document.createElement("button");
-      button.className = "md-outline-btn";
-      button.title = text;
+		while (list.firstChild) {
+			list.removeChild(list.firstChild);
+		}
 
-      const badge = document.createElement("span");
-      badge.className = "md-outline-badge";
-      badge.textContent = "H" + level;
+		const headings = Array.from(document.querySelectorAll(HEADING_SELECTOR));
+		headings.forEach((heading, index) => {
+			const text = getHeadingText(heading);
+			if (!text) {
+				return;
+			}
 
-      const label = document.createElement("span");
-      label.className = "md-outline-text";
-      label.textContent = text;
+			if (!heading.id) {
+				heading.id = "md-outline-heading-" + index;
+			}
 
-      button.appendChild(badge);
-      button.appendChild(label);
-      button.addEventListener("click", function () {
-        heading.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      });
+			const level = Number(heading.tagName.replace("H", "")) || 1;
+			const li = document.createElement("li");
+			li.className = "md-outline-item md-outline-level-" + level;
+			const button = document.createElement("button");
+			button.className = "md-outline-btn";
+			button.title = text;
 
-      li.appendChild(button);
-      list.appendChild(li);
-    });
+			const badge = document.createElement("span");
+			badge.className = "md-outline-badge";
+			badge.textContent = "H" + level;
 
-    updateToggleLabel();
-    if (observer) {
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true
-      });
-    }
-  }
+			const label = document.createElement("span");
+			label.className = "md-outline-text";
+			label.textContent = text;
 
-  function handleResizeStart(event) {
-    if (event.button !== 0) {
-      return;
-    }
-    event.preventDefault();
+			button.appendChild(badge);
+			button.appendChild(label);
+			button.addEventListener("click", () => {
+				heading.scrollIntoView({
+					behavior: "smooth",
+					block: "start",
+				});
+			});
 
-    const wrapper = document.getElementById(WRAPPER_ID);
-    if (!wrapper) {
-      return;
-    }
+			li.appendChild(button);
+			list.appendChild(li);
+		});
 
-    const rect = wrapper.getBoundingClientRect();
-    resizeState = {
-      startX: event.clientX,
-      startWidth: rect.width
-    };
+		updateToggleLabel();
+		if (observer) {
+			observer.observe(document.body, {
+				childList: true,
+				subtree: true,
+			});
+		}
+	}
 
-    document.body.classList.add("md-outline-resizing");
-    window.addEventListener("mousemove", handleResizeMove);
-    window.addEventListener("mouseup", handleResizeEnd);
-  }
+	function handleResizeStart(event) {
+		if (event.button !== 0) {
+			return;
+		}
+		event.preventDefault();
 
-  function handleResizeMove(event) {
-    if (!resizeState) {
-      return;
-    }
-    const delta = resizeState.startX - event.clientX;
-    setOutlineWidth(resizeState.startWidth + delta);
-  }
+		const wrapper = document.getElementById(WRAPPER_ID);
+		if (!wrapper) {
+			return;
+		}
 
-  function handleResizeEnd() {
-    resizeState = null;
-    document.body.classList.remove("md-outline-resizing");
-    window.removeEventListener("mousemove", handleResizeMove);
-    window.removeEventListener("mouseup", handleResizeEnd);
-  }
+		const rect = wrapper.getBoundingClientRect();
+		resizeState = {
+			startX: event.clientX,
+			startWidth: rect.width,
+		};
 
-  let timer = null;
-  function scheduleRebuild() {
-    if (timer) {
-      clearTimeout(timer);
-    }
-    timer = setTimeout(function () {
-      rebuildOutline();
-    }, 120);
-  }
+		document.body.classList.add("md-outline-resizing");
+		window.addEventListener("mousemove", handleResizeMove);
+		window.addEventListener("mouseup", handleResizeEnd);
+	}
 
-  function initializeState() {
-    setOutlineWidth(parseStoredWidth());
-    if (isCollapsed()) {
-      document.body.classList.add(COLLAPSED_CLASS);
-    } else {
-      document.body.classList.remove(COLLAPSED_CLASS);
-    }
-  }
+	function handleResizeMove(event) {
+		if (!resizeState) {
+			return;
+		}
+		const delta = resizeState.startX - event.clientX;
+		setOutlineWidth(resizeState.startWidth + delta);
+	}
 
-  observer = new MutationObserver(function () {
-    scheduleRebuild();
-  });
+	function handleResizeEnd() {
+		resizeState = null;
+		document.body.classList.remove("md-outline-resizing");
+		window.removeEventListener("mousemove", handleResizeMove);
+		window.removeEventListener("mouseup", handleResizeEnd);
+	}
 
-  function start() {
-    initializeState();
-    rebuildOutline();
-  }
+	let timer = null;
+	function scheduleRebuild() {
+		if (timer) {
+			clearTimeout(timer);
+		}
+		timer = setTimeout(() => {
+			rebuildOutline();
+		}, 120);
+	}
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
-  } else {
-    start();
-  }
+	function initializeState() {
+		setOutlineWidth(parseStoredWidth());
+		if (isCollapsed()) {
+			document.body.classList.add(COLLAPSED_CLASS);
+		} else {
+			document.body.classList.remove(COLLAPSED_CLASS);
+		}
+	}
+
+	observer = new MutationObserver(() => {
+		scheduleRebuild();
+	});
+
+	function start() {
+		initializeState();
+		rebuildOutline();
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", start, { once: true });
+	} else {
+		start();
+	}
 })();
