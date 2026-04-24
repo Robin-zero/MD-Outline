@@ -2,9 +2,8 @@
 
 为 VS Code 的 Markdown 文档提供：
 
-- 编辑视图大纲树预览
-- 点击大纲快速跳转到对应标题
-- 预览视图内大纲面板与点击滚动定位
+- 预览视图大纲面板
+- 预览视图点击大纲快速滚动定位
 
 ## 开发
 
@@ -15,10 +14,7 @@ npm run compile
 
 按 `F5` 启动扩展开发宿主调试。
 
-## 命令
+## 功能说明
 
-- `Markdown Outline: Reveal Heading`
-
-## 侧边栏视图
-
-- `Markdown Outline`
+- 扩展仅增强 Markdown 预览视图大纲。
+- 编辑视图请使用 VS Code 内置 Outline。

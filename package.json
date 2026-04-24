@@ -11,26 +11,10 @@
     "Other"
   ],
   "activationEvents": [
-    "onLanguage:markdown",
-    "onView:markdownOutline.view",
-    "onCommand:markdownOutline.reveal"
+    "onLanguage:markdown"
   ],
   "main": "./dist/extension.js",
   "contributes": {
-    "commands": [
-      {
-        "command": "markdownOutline.reveal",
-        "title": "Markdown Outline: Reveal Heading"
-      }
-    ],
-    "views": {
-      "explorer": [
-        {
-          "id": "markdownOutline.view",
-          "name": "Markdown Outline"
-        }
-      ]
-    },
     "markdown.previewStyles": [
       "./media/preview-outline.css"
     ],
