@@ -27,8 +27,7 @@
       "explorer": [
         {
           "id": "markdownOutline.view",
-          "name": "Markdown Outline",
-          "when": "resourceLangId == markdown"
+          "name": "Markdown Outline"
         }
       ]
     },

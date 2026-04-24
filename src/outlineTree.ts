@@ -23,13 +23,31 @@ export class OutlineNode extends vscode.TreeItem {
     this.uri = uri;
     this.children = children;
 
-    this.description = `L${heading.level}`;
+    this.description = `H${heading.level}`;
     this.tooltip = `${heading.title} (line ${heading.line + 1})`;
+    this.iconPath = new vscode.ThemeIcon(getLevelIcon(heading.level));
     this.command = {
       command: "markdownOutline.reveal",
       title: "Reveal Heading",
       arguments: [this]
     };
+  }
+}
+
+function getLevelIcon(level: number): string {
+  switch (level) {
+    case 1:
+      return "symbol-class";
+    case 2:
+      return "symbol-method";
+    case 3:
+      return "symbol-property";
+    case 4:
+      return "symbol-field";
+    case 5:
+      return "symbol-enum";
+    default:
+      return "symbol-constant";
   }
 }
 

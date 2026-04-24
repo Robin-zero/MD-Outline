@@ -68,9 +68,20 @@
 
       const level = Number(heading.tagName.replace("H", "")) || 1;
       const li = document.createElement("li");
+      li.className = "md-outline-item md-outline-level-" + level;
       const button = document.createElement("button");
-      button.className = "md-outline-level-" + level;
-      button.textContent = text;
+      button.className = "md-outline-btn";
+
+      const badge = document.createElement("span");
+      badge.className = "md-outline-badge";
+      badge.textContent = "H" + level;
+
+      const label = document.createElement("span");
+      label.className = "md-outline-text";
+      label.textContent = text;
+
+      button.appendChild(badge);
+      button.appendChild(label);
       button.addEventListener("click", function () {
         heading.scrollIntoView({
           behavior: "smooth",

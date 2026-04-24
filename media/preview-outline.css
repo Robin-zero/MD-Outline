@@ -1,23 +1,25 @@
 #__md-outline-wrapper {
   position: fixed;
-  right: 16px;
-  top: 16px;
-  width: 240px;
-  max-height: calc(100vh - 32px);
+  right: 18px;
+  top: 18px;
+  width: 300px;
+  max-height: calc(100vh - 36px);
   overflow: auto;
-  padding: 10px;
+  padding: 12px 10px;
   border: 1px solid var(--vscode-panel-border);
-  border-radius: 8px;
-  background: var(--vscode-editor-background);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--vscode-editor-background) 86%, #000 14%);
   color: var(--vscode-editor-foreground);
   z-index: 999;
   font-size: 12px;
-  line-height: 1.5;
 }
 
 #__md-outline-title {
-  font-weight: 600;
-  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin: 0 6px 8px;
 }
 
 #__md-outline-list {
@@ -26,48 +28,92 @@
   padding: 0;
 }
 
-#__md-outline-list li {
-  margin: 3px 0;
+.md-outline-item {
+  margin: 2px 0;
 }
 
-#__md-outline-list button {
+.md-outline-btn {
   width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: left;
   border: none;
   background: transparent;
   color: inherit;
   cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 4px;
+  border-radius: 8px;
+  padding: 8px 10px;
   font: inherit;
+  line-height: 1.35;
 }
 
-#__md-outline-list button:hover {
-  background: var(--vscode-list-hoverBackground);
+.md-outline-btn:hover {
+  background: color-mix(in srgb, var(--vscode-list-hoverBackground) 75%, #000 25%);
 }
 
-.md-outline-level-1 {
-  padding-left: 0;
+.md-outline-badge {
+  width: 26px;
+  min-width: 26px;
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.88;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-outline-text {
+  font-size: 34px;
+  font-weight: 750;
+  letter-spacing: 0.2px;
+  text-wrap: balance;
+}
+
+.md-outline-level-1 .md-outline-text {
+  font-size: 38px;
 }
 
 .md-outline-level-2 {
-  padding-left: 12px;
+  padding-left: 16px;
+}
+
+.md-outline-level-2 .md-outline-text {
+  font-size: 34px;
 }
 
 .md-outline-level-3 {
-  padding-left: 24px;
+  padding-left: 32px;
+}
+
+.md-outline-level-3 .md-outline-text {
+  font-size: 30px;
+  opacity: 0.96;
 }
 
 .md-outline-level-4 {
-  padding-left: 36px;
-}
-
-.md-outline-level-5 {
   padding-left: 48px;
 }
 
-.md-outline-level-6 {
+.md-outline-level-4 .md-outline-text {
+  font-size: 26px;
+  opacity: 0.9;
+}
+
+.md-outline-level-5 {
   padding-left: 60px;
+}
+
+.md-outline-level-5 .md-outline-text {
+  font-size: 24px;
+  opacity: 0.84;
+}
+
+.md-outline-level-6 {
+  padding-left: 72px;
+}
+
+.md-outline-level-6 .md-outline-text {
+  font-size: 22px;
+  opacity: 0.78;
 }
 
 @media (max-width: 960px) {
