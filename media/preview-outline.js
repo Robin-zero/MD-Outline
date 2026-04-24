@@ -24,8 +24,14 @@
     wrapper.appendChild(title);
     wrapper.appendChild(list);
 
-    // 插入到 body 首部，确保在不同主题下都能渲染。
-    document.body.prepend(wrapper);
+    const markdownBody = document.querySelector(".markdown-body");
+    if (markdownBody && markdownBody.parentElement) {
+      markdownBody.parentElement.insertBefore(wrapper, markdownBody.nextSibling);
+    } else {
+      document.body.appendChild(wrapper);
+    }
+
+    document.body.classList.add("md-outline-visible");
     return wrapper;
   }
 

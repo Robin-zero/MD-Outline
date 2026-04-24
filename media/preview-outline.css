@@ -14,6 +14,12 @@
   z-index: 999;
 }
 
+body.md-outline-visible .markdown-body {
+  max-width: calc(100% - 360px);
+  margin-right: 340px !important;
+  box-sizing: border-box;
+}
+
 #__md-outline-title {
   margin: 2px 8px 10px;
   font-size: 11px;
@@ -99,4 +105,19 @@
 .md-outline-level-6 {
   padding-left: 70px;
   opacity: 0.75;
+}
+
+@media (max-width: 1100px) {
+  #__md-outline-wrapper {
+    position: static;
+    width: auto;
+    height: auto;
+    border-left: none;
+    border-bottom: 1px solid var(--vscode-panel-border);
+  }
+
+  body.md-outline-visible .markdown-body {
+    max-width: 100%;
+    margin-right: auto !important;
+  }
 }

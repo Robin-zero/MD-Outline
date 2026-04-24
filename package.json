@@ -23,17 +23,8 @@
         "title": "Markdown Outline: Reveal Heading"
       }
     ],
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "markdownOutlineContainer",
-          "title": "MD Outline",
-          "icon": "media/outline-icon.svg"
-        }
-      ]
-    },
     "views": {
-      "markdownOutlineContainer": [
+      "explorer": [
         {
           "id": "markdownOutline.view",
           "name": "Markdown Outline"
