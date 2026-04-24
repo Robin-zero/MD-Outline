@@ -71,6 +71,7 @@
       li.className = "md-outline-item md-outline-level-" + level;
       const button = document.createElement("button");
       button.className = "md-outline-btn";
+      button.title = text;
 
       const badge = document.createElement("span");
       badge.className = "md-outline-badge";
