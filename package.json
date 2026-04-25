@@ -2,7 +2,7 @@
   "name": "markdown-outline",
   "displayName": "Markdown Outline",
   "description": "Resizable and collapsible outline panel for VS Code Markdown preview.",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "publisher": "RobinZhao",
   "license": "MIT",
   "icon": "media/branding/icon-tech-blueprint.png",
