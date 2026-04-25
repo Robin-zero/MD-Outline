@@ -1,14 +1,30 @@
 {
   "name": "markdown-outline",
   "displayName": "Markdown Outline",
-  "description": "Markdown outline for editor and preview with click-to-jump.",
+  "description": "Resizable and collapsible outline panel for VS Code Markdown preview.",
   "version": "0.0.1",
-  "publisher": "local",
+  "publisher": "RobinZhao",
+  "license": "MIT",
   "icon": "media/branding/icon-tech-blueprint.png",
   "galleryBanner": {
     "color": "#0F172A",
     "theme": "dark"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Robin-zero/MD-Outline.git"
+  },
+  "homepage": "https://github.com/Robin-zero/MD-Outline#readme",
+  "bugs": {
+    "url": "https://github.com/Robin-zero/MD-Outline/issues"
+  },
+  "keywords": [
+    "markdown",
+    "outline",
+    "toc",
+    "preview",
+    "navigation"
+  ],
   "engines": {
     "vscode": "^1.85.0"
   },
