@@ -48,7 +48,9 @@
     "watch": "tsc -w -p .",
     "pretest": "npm run compile",
     "test": "node ./dist/test/outlineParser.test.js",
-    "vscode:prepublish": "npm run compile"
+    "vscode:prepublish": "npm run compile",
+    "package": "npx.cmd @vscode/vsce package",
+    "publish": "npx.cmd @vscode/vsce publish"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",
