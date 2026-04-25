@@ -1,5 +1,7 @@
 # Markdown Outline
 
+[中文文档（Simplified Chinese）](./README.zh-CN.md)
+
 A focused VS Code extension that adds an interactive outline panel to **Markdown Preview**.
 
 ## Features

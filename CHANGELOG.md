@@ -1,5 +1,7 @@
 # Changelog
 
+[中文变更日志（Simplified Chinese）](./CHANGELOG.zh-CN.md)
+
 All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - 2026-04-25
