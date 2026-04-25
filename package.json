@@ -4,6 +4,11 @@
   "description": "Markdown outline for editor and preview with click-to-jump.",
   "version": "0.0.1",
   "publisher": "local",
+  "icon": "media/branding/icon-tech-blueprint.png",
+  "galleryBanner": {
+    "color": "#0F172A",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
