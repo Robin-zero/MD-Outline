@@ -121,8 +121,10 @@ body.md-outline-resizing #__md-outline-resizer {
 }
 
 .md-outline-badge {
-  width: 14px;
-  min-width: 14px;
+  /* 固定不收缩并禁止换行：层级 1/2 为粗体，"H1" 在 14px 宽度下会被压缩成两行 */
+  flex: 0 0 auto;
+  min-width: 18px;
+  white-space: nowrap;
   font-size: 10px;
   line-height: 1;
   opacity: 0.86;
