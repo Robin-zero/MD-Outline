@@ -120,7 +120,17 @@ body.md-outline-resizing #__md-outline-resizer {
   background: color-mix(in srgb, var(--vscode-list-hoverBackground) 78%, #000 22%);
 }
 
-.md-outline-badge {
+/* 跟随高亮：当前章节使用主题选中色 */
+.md-outline-item.md-outline-active .md-outline-btn {
+  background: var(--vscode-list-activeSelectionBackground);
+  color: var(--vscode-list-activeSelectionForeground);
+}
+
+.md-outline-item.md-outline-active .md-outline-btn:hover {
+  background: var(--vscode-list-activeSelectionBackground);
+}
+
+.md-outline-item.md-outline-active .md-outline-badge {
   /* 固定不收缩并禁止换行：层级 1/2 为粗体，"H1" 在 14px 宽度下会被压缩成两行 */
   flex: 0 0 auto;
   min-width: 18px;

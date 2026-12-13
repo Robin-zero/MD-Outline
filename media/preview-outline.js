@@ -7,6 +7,7 @@
 	const LIST_ID = "__md-outline-list";
 	const LAYOUT_CLASS = "md-outline-visible";
 	const COLLAPSED_CLASS = "md-outline-collapsed";
+	const ACTIVE_CLASS = "md-outline-active";
 	const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6";
 	const STORAGE_KEY_WIDTH = "md-outline-width";
 	const STORAGE_KEY_COLLAPSED = "md-outline-collapsed";
@@ -16,6 +17,11 @@
 	// 首次打开时默认收起：分屏预览下默认展开会明显挤占阅读区。
 	// 用户点击折叠按钮后的选择会被记忆，后续预览沿用该选择。
 	const DEFAULT_COLLAPSED = true;
+	// 判断「当前章节」的参考线：视口顶部向下 25%，最多 120px
+	const ACTIVE_THRESHOLD_RATIO = 0.25;
+	const ACTIVE_THRESHOLD_MAX = 120;
+	// 点击大纲项后高亮锁定时长（毫秒），需覆盖平滑滚动过程
+	const ACTIVE_PIN_MS = 700;
 	const MESSAGES = {
 		en: {
 			title: "Markdown Outline",
@@ -33,6 +39,13 @@
 
 	let observer = null;
 	let resizeState = null;
+	// 大纲项与标题元素的对应关系，用于滚动时计算当前章节
+	let outlineEntries = [];
+	let activeEntry = null;
+	let activeFrame = 0;
+	let pinnedEntry = null;
+	let pinnedUntil = 0;
+	let pinTimer = null;
 	const message = MESSAGES[resolveLocale()];
 
 	function resolveLocale() {
@@ -87,6 +100,8 @@
 			document.body.classList.remove(COLLAPSED_CLASS);
 		}
 		updateToggleLabel();
+		// 收起时列表不可见，展开后需要重新计算当前章节高亮
+		scheduleActiveUpdate();
 	}
 
 	function updateToggleLabel() {
@@ -205,6 +220,9 @@
 			list.removeChild(list.firstChild);
 		}
 
+		outlineEntries = [];
+		activeEntry = null;
+
 		const headings = Array.from(document.querySelectorAll(HEADING_SELECTOR));
 		headings.forEach((heading, index) => {
 			const text = getHeadingText(heading);
@@ -231,6 +249,8 @@
 			label.className = "md-outline-text";
 			label.textContent = text;
 
+			const entry = { heading, item: li };
+
 			button.appendChild(badge);
 			button.appendChild(label);
 			button.addEventListener("click", () => {
@@ -238,19 +258,122 @@
 					behavior: "smooth",
 					block: "start",
 				});
+				// 平滑滚动期间锁定高亮：短章节下标题会很快越过参考线，
+				// 不锁定会导致刚点击的高亮立刻跳到下一节。
+				pinActiveEntry(entry);
 			});
 
 			li.appendChild(button);
 			list.appendChild(li);
+
+			outlineEntries.push(entry);
 		});
 
 		updateToggleLabel();
+		scheduleActiveUpdate();
 		if (observer) {
 			observer.observe(document.body, {
 				childList: true,
 				subtree: true,
 			});
 		}
+	}
+
+	// 计算「当前章节」：最后一个越过参考线的标题；标题按文档顺序排列，因此可提前结束
+	function findActiveEntry() {
+		if (outlineEntries.length === 0) {
+			return null;
+		}
+
+		const threshold = Math.min(
+			window.innerHeight * ACTIVE_THRESHOLD_RATIO,
+			ACTIVE_THRESHOLD_MAX,
+		);
+		let active = outlineEntries[0];
+
+		for (const entry of outlineEntries) {
+			if (entry.heading.getBoundingClientRect().top > threshold) {
+				break;
+			}
+			active = entry;
+		}
+
+		return active;
+	}
+
+	// 高亮项超出可视区时滚动大纲列表；顶部边界取粘性表头下沿，避免被表头遮住
+	function ensureActiveVisible(item) {
+		const wrapper = document.getElementById(WRAPPER_ID);
+		if (!wrapper || wrapper.scrollHeight <= wrapper.clientHeight) {
+			return;
+		}
+
+		const itemRect = item.getBoundingClientRect();
+		const wrapperRect = wrapper.getBoundingClientRect();
+		const header = document.getElementById(HEADER_ID);
+		const topBoundary = header
+			? Math.max(wrapperRect.top, header.getBoundingClientRect().bottom)
+			: wrapperRect.top;
+
+		if (itemRect.top < topBoundary) {
+			wrapper.scrollTop -= topBoundary - itemRect.top;
+		} else if (itemRect.bottom > wrapperRect.bottom) {
+			wrapper.scrollTop += itemRect.bottom - wrapperRect.bottom;
+		}
+	}
+
+	function setActiveEntry(entry) {
+		if (entry === activeEntry) {
+			return;
+		}
+
+		if (activeEntry) {
+			activeEntry.item.classList.remove(ACTIVE_CLASS);
+		}
+		activeEntry = entry;
+		if (activeEntry) {
+			activeEntry.item.classList.add(ACTIVE_CLASS);
+			ensureActiveVisible(activeEntry.item);
+		}
+	}
+
+	// 点击大纲项后短暂锁定高亮，避免平滑滚动途中高亮抖动
+	function pinActiveEntry(entry) {
+		pinnedEntry = entry;
+		pinnedUntil = performance.now() + ACTIVE_PIN_MS;
+		setActiveEntry(entry);
+
+		clearTimeout(pinTimer);
+		pinTimer = setTimeout(() => {
+			pinTimer = null;
+			pinnedEntry = null;
+			scheduleActiveUpdate();
+		}, ACTIVE_PIN_MS);
+	}
+
+	function updateActiveHeading() {
+		// 收起状态下列表不可见，跳过计算，展开时由 setCollapsed 重新触发
+		if (document.body.classList.contains(COLLAPSED_CLASS)) {
+			return;
+		}
+
+		if (pinnedEntry && performance.now() < pinnedUntil) {
+			setActiveEntry(pinnedEntry);
+			return;
+		}
+
+		setActiveEntry(findActiveEntry());
+	}
+
+	function scheduleActiveUpdate() {
+		if (activeFrame) {
+			return;
+		}
+
+		activeFrame = requestAnimationFrame(() => {
+			activeFrame = 0;
+			updateActiveHeading();
+		});
 	}
 
 	function handleResizeStart(event) {
@@ -316,6 +439,15 @@
 	function start() {
 		initializeState();
 		rebuildOutline();
+
+		// 滚动事件不冒泡，用捕获阶段监听以覆盖窗口与内部滚动容器
+		window.addEventListener("scroll", () => scheduleActiveUpdate(), {
+			capture: true,
+			passive: true,
+		});
+		window.addEventListener("resize", () => scheduleActiveUpdate(), {
+			passive: true,
+		});
 	}
 
 	if (document.readyState === "loading") {
