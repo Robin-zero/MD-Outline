@@ -15,7 +15,7 @@
 	const MIN_WIDTH = 220;
 	const MAX_WIDTH = 560;
 	// 首次打开时默认收起：分屏预览下默认展开会明显挤占阅读区。
-	// 用户点击折叠按钮后的选择会被记忆，后续预览沿用该选择。
+	// 用户点击折叠按钮或按 Esc 后的选择会被记忆，后续预览沿用该选择。
 	const DEFAULT_COLLAPSED = true;
 	// 判断「当前章节」的参考线：视口顶部向下 25%，最多 120px
 	const ACTIVE_THRESHOLD_RATIO = 0.25;
@@ -112,7 +112,7 @@
 
 		const collapsed = document.body.classList.contains(COLLAPSED_CLASS);
 		button.textContent = collapsed ? "«" : "»";
-		button.title = collapsed ? message.expand : message.collapse;
+		button.title = (collapsed ? message.expand : message.collapse) + " (Esc)";
 		button.setAttribute(
 			"aria-label",
 			collapsed ? message.expand : message.collapse,
@@ -376,6 +376,27 @@
 		});
 	}
 
+	// 预览内按 Esc 折叠/展开大纲（与 Markdown Preview Enhanced 习惯一致）
+	function handleKeydown(event) {
+		if (
+			event.key !== "Escape" ||
+			event.defaultPrevented ||
+			event.altKey ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.shiftKey
+		) {
+			return;
+		}
+
+		if (!document.body.classList.contains(LAYOUT_CLASS)) {
+			return;
+		}
+
+		event.preventDefault();
+		setCollapsed(!document.body.classList.contains(COLLAPSED_CLASS));
+	}
+
 	function handleResizeStart(event) {
 		if (event.button !== 0) {
 			return;
@@ -440,6 +461,7 @@
 		initializeState();
 		rebuildOutline();
 
+		document.addEventListener("keydown", handleKeydown);
 		// 滚动事件不冒泡，用捕获阶段监听以覆盖窗口与内部滚动容器
 		window.addEventListener("scroll", () => scheduleActiveUpdate(), {
 			capture: true,
