@@ -4,6 +4,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-12-13
+
+### Added
+- Current section is highlighted in the outline while you scroll the preview.
+- `Esc` inside the preview collapses or expands the outline panel.
+- Preview screenshot in the README and on the Marketplace listing.
+
+### Changed
+- The outline panel now starts collapsed on first use; the toggle choice is remembered per workspace.
+
+### Fixed
+- `H1`/`H2` heading badges no longer wrap onto two lines.
+
 ## [0.1.0] - 2026-04-25
 
 ### Added
