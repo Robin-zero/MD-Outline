@@ -4,12 +4,16 @@
 
 A focused VS Code extension that adds an interactive outline panel to **Markdown Preview**.
 
+![Markdown Preview with the outline panel](./media/branding/preview.png)
+
 ## Features
 
 - Right-side outline panel in Markdown preview
+- Current section highlighted while you scroll
 - Click heading item to scroll to section
 - Drag handle to resize outline width
-- Collapse / expand toggle button
+- Collapse / expand toggle button, or press `Esc` inside the preview
+- Starts collapsed on first use, then remembers your choice per workspace
 - Locale-aware labels:
   - Default: English
   - Chinese UI when VS Code preview locale is `zh`
