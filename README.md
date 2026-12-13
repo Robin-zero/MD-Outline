@@ -34,7 +34,9 @@ npm install
 npm run compile
 ```
 
-Press `F5` to launch Extension Development Host.
+Press `F5` to launch Extension Development Host, then open a Markdown file from `testFolder/` and run **Markdown: Open Preview to the Side**.
+
+> **Already installed from the Marketplace?** VS Code loads only one extension per `publisher.name`, and the installed copy normally wins, so the dev host would run the old code. Disable (not uninstall) the installed **Markdown Outline** before debugging, or launch the dev host with `--disable-extension RobinZhao.markdown-outline` — the entry in `--extensionDevelopmentPath` stays enabled.
 
 ## Publish Info
 

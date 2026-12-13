@@ -34,7 +34,9 @@ npm install
 npm run compile
 ```
 
-按 `F5` 启动扩展开发宿主。
+按 `F5` 启动扩展开发宿主，打开 `testFolder/` 下的 Markdown 文件，再执行 **Markdown: 打开侧边预览**。
+
+> **已经装过市场版本时**：同一 `publisher.name` 只会加载一份扩展，且通常是已安装的那份在生效，调试时跑的还是旧代码。调试前请先**禁用**（不是卸载）已安装的 **Markdown Outline**，或给开发宿主加参数 `--disable-extension RobinZhao.markdown-outline`（`--extensionDevelopmentPath` 指向的这份仍会加载）。
 
 ## 发布信息
 
