@@ -13,6 +13,9 @@
 	const DEFAULT_WIDTH = 320;
 	const MIN_WIDTH = 220;
 	const MAX_WIDTH = 560;
+	// 首次打开时默认收起：分屏预览下默认展开会明显挤占阅读区。
+	// 用户点击折叠按钮后的选择会被记忆，后续预览沿用该选择。
+	const DEFAULT_COLLAPSED = true;
 	const MESSAGES = {
 		en: {
 			title: "Markdown Outline",
@@ -68,7 +71,11 @@
 	}
 
 	function isCollapsed() {
-		return localStorage.getItem(STORAGE_KEY_COLLAPSED) === "1";
+		const stored = localStorage.getItem(STORAGE_KEY_COLLAPSED);
+		if (stored === null) {
+			return DEFAULT_COLLAPSED;
+		}
+		return stored === "1";
 	}
 
 	function setCollapsed(collapsed) {
