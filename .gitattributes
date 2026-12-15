@@ -1,0 +1,25 @@
+# 统一 LF 存储：文本文件入库一律 LF，避免 Windows 编辑器产生 CRLF 假变更
+* text=auto eol=lf
+
+# Windows 专有脚本保持 CRLF（在 cmd/PowerShell 下才不报错）
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Gradle wrapper / Shell 脚本必须 LF，否则 Linux/macOS 下无法执行
+gradlew      text eol=lf
+gradlew.bat  text eol=crlf
+*.sh         text eol=lf
+
+# 二进制：禁止任何行尾/文本转换与文本 diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.keystore binary
+*.jks binary
+*.apk binary
+*.aab binary
