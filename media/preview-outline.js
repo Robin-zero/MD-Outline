@@ -2,6 +2,7 @@
 	const WRAPPER_ID = "__md-outline-wrapper";
 	const HEADER_ID = "__md-outline-header";
 	const TITLE_ID = "__md-outline-title";
+	const SHORTCUT_ID = "__md-outline-shortcut";
 	const TOGGLE_ID = "__md-outline-toggle";
 	const RESIZER_ID = "__md-outline-resizer";
 	const LIST_ID = "__md-outline-list";
@@ -14,7 +15,6 @@
 	const DEFAULT_WIDTH = 320;
 	const MIN_WIDTH = 220;
 	const MAX_WIDTH = 560;
-	const DEFAULT_SHORTCUT = "Escape";
 	// 判断「当前章节」的参考线：视口顶部向下 25%，最多 120px
 	const ACTIVE_THRESHOLD_RATIO = 0.25;
 	const ACTIVE_THRESHOLD_MAX = 120;
@@ -44,9 +44,8 @@
 	let pinnedEntry = null;
 	let pinnedUntil = 0;
 	let pinTimer = null;
-	let defaultExpanded = true;
-	let toggleShortcut = DEFAULT_SHORTCUT;
-	let parsedToggleShortcut = parseShortcut(DEFAULT_SHORTCUT);
+	let collapsed = false;
+	let defaultExpanded;
 	const message = MESSAGES[resolveLocale()];
 
 	function resolveLocale() {
@@ -84,55 +83,9 @@
 		return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, parsed));
 	}
 
-	function readPreviewSettings() {
-		const settings = document.getElementById(SETTINGS_ID);
-		if (!settings) {
-			return;
-		}
-
-		defaultExpanded = settings.dataset.defaultExpanded !== "false";
-		toggleShortcut = settings.dataset.toggleShortcut || DEFAULT_SHORTCUT;
-		parsedToggleShortcut = parseShortcut(toggleShortcut);
-	}
-
-	function parseShortcut(value) {
-		const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
-		const key = normalizeShortcutKey(parts.pop() || DEFAULT_SHORTCUT);
-		return {
-			key,
-			ctrlKey: parts.includes("Ctrl"),
-			altKey: parts.includes("Alt"),
-			shiftKey: parts.includes("Shift"),
-			metaKey: parts.includes("Meta"),
-		};
-	}
-
-	function normalizeShortcutKey(key) {
-		if (key === "Esc") {
-			return "Escape";
-		}
-		if (key === " ") {
-			return "Space";
-		}
-		return key.length === 1 ? key.toUpperCase() : key;
-	}
-
-	function matchesShortcut(event) {
-		return (
-			normalizeShortcutKey(event.key) === parsedToggleShortcut.key &&
-			event.ctrlKey === parsedToggleShortcut.ctrlKey &&
-			event.altKey === parsedToggleShortcut.altKey &&
-			event.shiftKey === parsedToggleShortcut.shiftKey &&
-			event.metaKey === parsedToggleShortcut.metaKey
-		);
-	}
-
-	function setCollapsed(collapsed) {
-		if (collapsed) {
-			document.body.classList.add(COLLAPSED_CLASS);
-		} else {
-			document.body.classList.remove(COLLAPSED_CLASS);
-		}
+	function toggleCollapsed() {
+		collapsed = !collapsed;
+		document.body.classList.toggle(COLLAPSED_CLASS, collapsed);
 		updateToggleLabel();
 		// 收起时列表不可见，展开后需要重新计算当前章节高亮
 		scheduleActiveUpdate();
@@ -144,9 +97,8 @@
 			return;
 		}
 
-		const collapsed = document.body.classList.contains(COLLAPSED_CLASS);
 		button.textContent = collapsed ? "«" : "»";
-		button.title = (collapsed ? message.expand : message.collapse) + " (" + toggleShortcut + ")";
+		button.title = (collapsed ? message.expand : message.collapse) + " (Esc)";
 		button.setAttribute(
 			"aria-label",
 			collapsed ? message.expand : message.collapse,
@@ -174,11 +126,16 @@
 		const toggle = document.createElement("button");
 		toggle.id = TOGGLE_ID;
 		toggle.type = "button";
-		toggle.addEventListener("click", () => {
-			setCollapsed(!document.body.classList.contains(COLLAPSED_CLASS));
-		});
+		toggle.setAttribute("aria-keyshortcuts", "Escape");
+		toggle.addEventListener("click", toggleCollapsed);
+
+		const shortcut = document.createElement("kbd");
+		shortcut.id = SHORTCUT_ID;
+		shortcut.textContent = "Esc";
+		shortcut.setAttribute("aria-hidden", "true");
 
 		header.appendChild(title);
+		header.appendChild(shortcut);
 		header.appendChild(toggle);
 		return header;
 	}
@@ -217,9 +174,16 @@
 	}
 
 	function rebuildOutline() {
-		readPreviewSettings();
 		if (observer) {
 			observer.disconnect();
+		}
+
+		// 内置预览可能在脚本启动后才插入渲染内容和配置。
+		const previewDefault = document.querySelector(".markdown-body > #" + SETTINGS_ID)
+			?.dataset.defaultExpanded;
+		if (previewDefault !== undefined && previewDefault !== defaultExpanded) {
+			defaultExpanded = previewDefault;
+			collapsed = defaultExpanded === "false";
 		}
 
 		if (!hasRenderableHeadings()) {
@@ -233,12 +197,14 @@
 				observer.observe(document.body, {
 					childList: true,
 					subtree: true,
+					attributeFilter: ["data-default-expanded"],
 				});
 			}
 			return;
 		}
 
 		document.body.classList.add(LAYOUT_CLASS);
+		document.body.classList.toggle(COLLAPSED_CLASS, collapsed);
 		const wrapper = ensureOutlineContainer();
 		const list = wrapper.querySelector("#" + LIST_ID);
 		if (!list) {
@@ -246,6 +212,7 @@
 				observer.observe(document.body, {
 					childList: true,
 					subtree: true,
+					attributeFilter: ["data-default-expanded"],
 				});
 			}
 			return;
@@ -310,6 +277,7 @@
 			observer.observe(document.body, {
 				childList: true,
 				subtree: true,
+				attributeFilter: ["data-default-expanded"],
 			});
 		}
 	}
@@ -387,7 +355,7 @@
 	}
 
 	function updateActiveHeading() {
-		// 收起状态下列表不可见，跳过计算，展开时由 setCollapsed 重新触发
+		// 收起状态下列表不可见，展开时由 toggleCollapsed 重新触发。
 		if (document.body.classList.contains(COLLAPSED_CLASS)) {
 			return;
 		}
@@ -411,10 +379,13 @@
 		});
 	}
 
-	// 预览页面监听用户配置的切换键，按键录制值来自扩展设置。
 	function handleKeydown(event) {
 		if (
-			!matchesShortcut(event) ||
+			event.key !== "Escape" ||
+			event.ctrlKey ||
+			event.altKey ||
+			event.shiftKey ||
+			event.metaKey ||
 			event.defaultPrevented ||
 			event.isComposing ||
 			event.repeat ||
@@ -437,7 +408,7 @@
 		}
 
 		event.preventDefault();
-		setCollapsed(!document.body.classList.contains(COLLAPSED_CLASS));
+		toggleCollapsed();
 	}
 
 	function handleResizeStart(event) {
@@ -487,22 +458,12 @@
 		}, 120);
 	}
 
-	function initializeState() {
-		setOutlineWidth(parseStoredWidth());
-		readPreviewSettings();
-		if (!defaultExpanded) {
-			document.body.classList.add(COLLAPSED_CLASS);
-		} else {
-			document.body.classList.remove(COLLAPSED_CLASS);
-		}
-	}
-
 	observer = new MutationObserver(() => {
 		scheduleRebuild();
 	});
 
 	function start() {
-		initializeState();
+		setOutlineWidth(parseStoredWidth());
 		rebuildOutline();
 
 		document.addEventListener("keydown", handleKeydown);

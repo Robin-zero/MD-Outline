@@ -32,22 +32,10 @@
     "Other"
   ],
   "activationEvents": [
-    "onLanguage:markdown",
-    "onCommand:markdown-outline.recordToggleShortcut",
-    "onCommand:markdown-outline.resetToggleShortcut"
+    "onLanguage:markdown"
   ],
   "main": "./dist/extension.js",
   "contributes": {
-    "commands": [
-      {
-        "command": "markdown-outline.recordToggleShortcut",
-        "title": "Markdown Outline: Record Toggle Shortcut"
-      },
-      {
-        "command": "markdown-outline.resetToggleShortcut",
-        "title": "Markdown Outline: Reset Toggle Shortcut"
-      }
-    ],
     "configuration": {
       "title": "Markdown Outline",
       "properties": {
@@ -56,14 +44,6 @@
           "default": true,
           "scope": "window",
           "description": "Whether the outline panel starts expanded each time a Markdown preview opens."
-        },
-        "markdown-outline.toggleShortcut": {
-          "type": "string",
-          "default": "Escape",
-          "scope": "window",
-          "description": "Shortcut used to expand or collapse the outline panel.",
-          "markdownDescription": "Use [Record shortcut](command:markdown-outline.recordToggleShortcut) to capture a shortcut. Use [Reset shortcut](command:markdown-outline.resetToggleShortcut) to restore `Escape`.",
-          "pattern": "^(?:(?:Ctrl|Alt|Shift|Meta)\\+)*[^+]+$"
         }
       }
     },
