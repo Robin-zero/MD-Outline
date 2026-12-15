@@ -159,7 +159,8 @@ body.md-outline-resizing #__md-outline-resizer {
 }
 
 .md-outline-badge {
-  position: relative;
+  display: flex;
+  align-items: flex-end;
   flex: 0 0 1.45em;
   font-size: 14px;
   line-height: 1.2;
@@ -167,10 +168,6 @@ body.md-outline-resizing #__md-outline-resizer {
 }
 
 .md-outline-badge sub {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  top: auto;
   font-size: 0.65em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
