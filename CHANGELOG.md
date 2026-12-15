@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+[中文变更日志（Simplified Chinese）](./CHANGELOG.zh-CN.md)
+
+All notable changes to this project will be documented in this file.
+
+## [0.3.0] - 2026-12-15
 
 ### Added
 
@@ -11,10 +15,6 @@
 ### Fixed
 
 - Reopening a Markdown preview now follows the default-expanded setting instead of a previously toggled state.
-
-[中文变更日志（Simplified Chinese）](./CHANGELOG.zh-CN.md)
-
-All notable changes to this project will be documented in this file.
 
 ## [0.2.0] - 2026-12-13
 

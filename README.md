@@ -11,7 +11,9 @@ A focused VS Code extension that adds an interactive outline panel to **Markdown
 - Right-side outline panel in Markdown preview
 - Current section highlighted while you scroll
 - Click heading item to scroll to section
+- Hover over or focus a heading item to see its full title
 - Drag handle to resize outline width
+- A thin outline scrollbar appears on hover or keyboard focus when the outline overflows
 - Toggle the outline with `Esc` while the preview is focused. The hint sits beside the collapse button and underneath the expand button
 - Choose whether the outline starts expanded, enabled by default
 - Manual toggles apply to the current preview. Reopening uses the default-expanded setting
@@ -34,10 +36,9 @@ Install from VS Code Marketplace and open any Markdown preview.
 
 ```bash
 npm install
-npm run compile
 ```
 
-Press `F5` to launch Extension Development Host, then open a Markdown file from `testFolder/` and run **Markdown: Open Preview to the Side**.
+Create a local `testFolder/` directory with a Markdown file that contains headings. Press `F5` to run **Run Extension (Open testFolder)**. The launch task compiles the extension before opening the Extension Development Host. Open your Markdown file in that window and run **Markdown: Open Preview to the Side**.
 
 > **Already installed from the Marketplace?** VS Code loads only one extension per `publisher.name`, and the installed copy normally wins, so the dev host would run the old code. Disable (not uninstall) the installed **Markdown Outline** before debugging, or launch the dev host with `--disable-extension RobinZhao.markdown-outline` — the entry in `--extensionDevelopmentPath` stays enabled.
 

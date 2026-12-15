@@ -11,7 +11,9 @@
 - 预览视图右侧大纲面板
 - 滚动预览时高亮当前章节
 - 点击标题项滚动定位到对应章节
+- 鼠标悬停或键盘聚焦标题项时显示完整标题
 - 拖拽分隔条调整大纲宽度
+- 大纲需要滚动时，细滚动条在鼠标悬停或键盘聚焦时显示
 - 聚焦预览后按 `Esc` 展开或收起大纲。展开时提示在按钮左侧，收起时在按钮下方
 - 可在设置中选择是否默认展开大纲面板，默认展开
 - 手动切换只影响当前预览；关闭后重新打开时按默认展开设置初始化
@@ -34,10 +36,9 @@
 
 ```bash
 npm install
-npm run compile
 ```
 
-按 `F5` 启动扩展开发宿主，打开 `testFolder/` 下的 Markdown 文件，再执行 **Markdown: 打开侧边预览**。
+创建本地 `testFolder/` 目录，放入一个包含标题的 Markdown 文件。按 `F5` 运行 **Run Extension (Open testFolder)**，启动任务会先编译扩展，再打开扩展开发宿主。在该窗口打开 Markdown 文件，执行 **Markdown: 打开侧边预览**。
 
 > **已经装过市场版本时**：同一 `publisher.name` 只会加载一份扩展，且通常是已安装的那份在生效，调试时跑的还是旧代码。调试前请先**禁用**（不是卸载）已安装的 **Markdown Outline**，或给开发宿主加参数 `--disable-extension RobinZhao.markdown-outline`（`--extensionDevelopmentPath` 指向的这份仍会加载）。
 
