@@ -6,3 +6,5 @@ tsconfig.json
 *.map
 *.ts
 testFolder/**
+AGENT.md
+ai-docs/**

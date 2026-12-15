@@ -32,22 +32,52 @@
     "Other"
   ],
   "activationEvents": [
-    "onLanguage:markdown"
+    "onLanguage:markdown",
+    "onCommand:markdown-outline.recordToggleShortcut",
+    "onCommand:markdown-outline.resetToggleShortcut"
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "commands": [
+      {
+        "command": "markdown-outline.recordToggleShortcut",
+        "title": "Markdown Outline: Record Toggle Shortcut"
+      },
+      {
+        "command": "markdown-outline.resetToggleShortcut",
+        "title": "Markdown Outline: Reset Toggle Shortcut"
+      }
+    ],
+    "configuration": {
+      "title": "Markdown Outline",
+      "properties": {
+        "markdown-outline.defaultExpanded": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the outline panel starts expanded when no previous state has been saved."
+        },
+        "markdown-outline.toggleShortcut": {
+          "type": "string",
+          "default": "Escape",
+          "description": "Shortcut used to expand or collapse the outline panel.",
+          "markdownDescription": "Use [Record shortcut](command:markdown-outline.recordToggleShortcut) to capture a shortcut. Use [Reset shortcut](command:markdown-outline.resetToggleShortcut) to restore `Escape`.",
+          "pattern": "^(?:(?:Ctrl|Alt|Shift|Meta)\\+)*[^+]+$"
+        }
+      }
+    },
     "markdown.previewStyles": [
       "./media/preview-outline.css"
     ],
     "markdown.previewScripts": [
       "./media/preview-outline.js"
-    ]
+    ],
+    "markdown.markdownItPlugins": true
   },
   "scripts": {
     "compile": "tsc -p .",
     "watch": "tsc -w -p .",
     "pretest": "npm run compile",
-    "test": "node ./dist/test/outlineParser.test.js",
+    "test": "node ./dist/test/outlineParser.test.js && node ./dist/test/outlineSettings.test.js",
     "vscode:prepublish": "npm run compile",
     "package": "npx.cmd @vscode/vsce package",
     "publish": "npx.cmd @vscode/vsce publish"

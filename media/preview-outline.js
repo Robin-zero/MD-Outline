@@ -11,12 +11,11 @@
 	const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6";
 	const STORAGE_KEY_WIDTH = "md-outline-width";
 	const STORAGE_KEY_COLLAPSED = "md-outline-collapsed";
+	const SETTINGS_ID = "__md-outline-settings";
 	const DEFAULT_WIDTH = 320;
 	const MIN_WIDTH = 220;
 	const MAX_WIDTH = 560;
-	// 首次打开时默认收起：分屏预览下默认展开会明显挤占阅读区。
-	// 用户点击折叠按钮或按 Esc 后的选择会被记忆，后续预览沿用该选择。
-	const DEFAULT_COLLAPSED = true;
+	const DEFAULT_SHORTCUT = "Escape";
 	// 判断「当前章节」的参考线：视口顶部向下 25%，最多 120px
 	const ACTIVE_THRESHOLD_RATIO = 0.25;
 	const ACTIVE_THRESHOLD_MAX = 120;
@@ -46,6 +45,9 @@
 	let pinnedEntry = null;
 	let pinnedUntil = 0;
 	let pinTimer = null;
+	let defaultExpanded = true;
+	let toggleShortcut = DEFAULT_SHORTCUT;
+	let parsedToggleShortcut = parseShortcut(DEFAULT_SHORTCUT);
 	const message = MESSAGES[resolveLocale()];
 
 	function resolveLocale() {
@@ -83,10 +85,53 @@
 		return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, parsed));
 	}
 
+	function readPreviewSettings() {
+		const settings = document.getElementById(SETTINGS_ID);
+		if (!settings) {
+			return;
+		}
+
+		defaultExpanded = settings.dataset.defaultExpanded !== "false";
+		toggleShortcut = settings.dataset.toggleShortcut || DEFAULT_SHORTCUT;
+		parsedToggleShortcut = parseShortcut(toggleShortcut);
+	}
+
+	function parseShortcut(value) {
+		const parts = value.split("+").map((part) => part.trim()).filter(Boolean);
+		const key = normalizeShortcutKey(parts.pop() || DEFAULT_SHORTCUT);
+		return {
+			key,
+			ctrlKey: parts.includes("Ctrl"),
+			altKey: parts.includes("Alt"),
+			shiftKey: parts.includes("Shift"),
+			metaKey: parts.includes("Meta"),
+		};
+	}
+
+	function normalizeShortcutKey(key) {
+		if (key === "Esc") {
+			return "Escape";
+		}
+		if (key === " ") {
+			return "Space";
+		}
+		return key.length === 1 ? key.toUpperCase() : key;
+	}
+
+	function matchesShortcut(event) {
+		return (
+			normalizeShortcutKey(event.key) === parsedToggleShortcut.key &&
+			event.ctrlKey === parsedToggleShortcut.ctrlKey &&
+			event.altKey === parsedToggleShortcut.altKey &&
+			event.shiftKey === parsedToggleShortcut.shiftKey &&
+			event.metaKey === parsedToggleShortcut.metaKey
+		);
+	}
+
 	function isCollapsed() {
 		const stored = localStorage.getItem(STORAGE_KEY_COLLAPSED);
 		if (stored === null) {
-			return DEFAULT_COLLAPSED;
+			return !defaultExpanded;
 		}
 		return stored === "1";
 	}
@@ -112,7 +157,7 @@
 
 		const collapsed = document.body.classList.contains(COLLAPSED_CLASS);
 		button.textContent = collapsed ? "«" : "»";
-		button.title = (collapsed ? message.expand : message.collapse) + " (Esc)";
+		button.title = (collapsed ? message.expand : message.collapse) + " (" + toggleShortcut + ")";
 		button.setAttribute(
 			"aria-label",
 			collapsed ? message.expand : message.collapse,
@@ -183,6 +228,7 @@
 	}
 
 	function rebuildOutline() {
+		readPreviewSettings();
 		if (observer) {
 			observer.disconnect();
 		}
@@ -376,15 +422,23 @@
 		});
 	}
 
-	// 预览内按 Esc 折叠/展开大纲（与 Markdown Preview Enhanced 习惯一致）
+	// 预览页面监听用户配置的切换键，按键录制值来自扩展设置。
 	function handleKeydown(event) {
 		if (
-			event.key !== "Escape" ||
+			!matchesShortcut(event) ||
 			event.defaultPrevented ||
-			event.altKey ||
-			event.ctrlKey ||
-			event.metaKey ||
-			event.shiftKey
+			event.isComposing ||
+			event.repeat ||
+			event.keyCode === 229
+		) {
+			return;
+		}
+
+		const target = event.target;
+		if (
+			target instanceof HTMLElement &&
+			(target.isContentEditable ||
+				target.closest("input, textarea, select, [contenteditable='true']"))
 		) {
 			return;
 		}
@@ -446,6 +500,7 @@
 
 	function initializeState() {
 		setOutlineWidth(parseStoredWidth());
+		readPreviewSettings();
 		if (isCollapsed()) {
 			document.body.classList.add(COLLAPSED_CLASS);
 		} else {

@@ -13,7 +13,9 @@ A focused VS Code extension that adds an interactive outline panel to **Markdown
 - Click heading item to scroll to section
 - Drag handle to resize outline width
 - Collapse / expand toggle button, or press `Esc` inside the preview
-- Starts collapsed on first use, then remembers your choice per workspace
+- Choose whether the outline starts expanded, enabled by default
+- Record a custom collapse / expand shortcut from Settings, defaulting to `Esc`
+- Remembers manual expand / collapse changes
 - Locale-aware labels:
   - Default: English
   - Chinese UI when VS Code preview locale is `zh`
@@ -22,6 +24,11 @@ A focused VS Code extension that adds an interactive outline panel to **Markdown
 
 - This extension only enhances **Markdown Preview**.
 - For editor outline, use VS Code built-in **Outline** view.
+
+## Settings
+
+- `Markdown Outline: Default Expanded` controls the initial state when the preview has no saved state.
+- `Markdown Outline: Toggle Shortcut` shows the current shortcut. Select **Record shortcut** in its setting description, press a key or key combination in the recorder, and save. Select **Reset shortcut** to restore `Esc`.
 
 ## Installation
 

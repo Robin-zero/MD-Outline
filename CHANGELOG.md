@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Added a setting to start the outline expanded, enabled by default.
+- Added a shortcut recorder for the collapse / expand shortcut, defaulting to `Esc`.
+
 [中文变更日志（Simplified Chinese）](./CHANGELOG.zh-CN.md)
 
 All notable changes to this project will be documented in this file.
