@@ -6,9 +6,10 @@ const DEFAULT_EXPANDED_SETTING = "markdown-outline.defaultExpanded";
 function extendMarkdownIt<Markdown extends MarkdownRendererLike>(
   markdown: Markdown,
 ): Markdown {
-  appendPreviewSettingsMarker(markdown, () =>
-    vscode.workspace.getConfiguration().get(DEFAULT_EXPANDED_SETTING) !== false,
-  );
+  appendPreviewSettingsMarker(markdown, () => ({
+    defaultExpanded: vscode.workspace.getConfiguration().get(DEFAULT_EXPANDED_SETTING) !== false,
+    language: vscode.env.language,
+  }));
   return markdown;
 }
 

@@ -49,29 +49,7 @@
 	let defaultExpanded;
 	let shortcutAnimation;
 	let headingTooltip;
-	const message = MESSAGES[resolveLocale()];
-
-	function resolveLocale() {
-		const candidates = [];
-		if (document.documentElement && document.documentElement.lang) {
-			candidates.push(document.documentElement.lang);
-		}
-		if (typeof navigator !== "undefined" && navigator.language) {
-			candidates.push(navigator.language);
-		}
-		if (
-			typeof navigator !== "undefined" &&
-			Array.isArray(navigator.languages)
-		) {
-			candidates.push.apply(candidates, navigator.languages);
-		}
-
-		const hasChinese = candidates.some((locale) =>
-			/^zh(?:[-_]|$)/i.test(String(locale || "").trim()),
-		);
-
-		return hasChinese ? "zh" : "en";
-	}
+	let message = MESSAGES.en;
 
 	function hasRenderableHeadings() {
 		return document.querySelector(HEADING_SELECTOR) !== null;
@@ -135,7 +113,6 @@
 
 		const title = document.createElement("div");
 		title.id = TITLE_ID;
-		title.textContent = message.title;
 
 		const toggle = document.createElement("button");
 		toggle.id = TOGGLE_ID;
@@ -157,7 +134,6 @@
 	function createResizer() {
 		const resizer = document.createElement("div");
 		resizer.id = RESIZER_ID;
-		resizer.title = message.resize;
 		resizer.addEventListener("mousedown", handleResizeStart);
 		return resizer;
 	}
@@ -217,8 +193,9 @@
 		}
 
 		// 内置预览可能在脚本启动后才插入渲染内容和配置。
-		const previewDefault = document.querySelector(".markdown-body > #" + SETTINGS_ID)
-			?.dataset.defaultExpanded;
+		const settings = document.querySelector(".markdown-body > #" + SETTINGS_ID)?.dataset;
+		const previewDefault = settings?.defaultExpanded;
+		message = settings?.uiLanguage === "zh" ? MESSAGES.zh : MESSAGES.en;
 		if (previewDefault !== undefined && previewDefault !== defaultExpanded) {
 			defaultExpanded = previewDefault;
 			collapsed = defaultExpanded === "false";
@@ -235,7 +212,7 @@
 				observer.observe(document.body, {
 					childList: true,
 					subtree: true,
-					attributeFilter: ["data-default-expanded"],
+					attributeFilter: ["data-default-expanded", "data-ui-language"],
 				});
 			}
 			return;
@@ -244,13 +221,15 @@
 		document.body.classList.add(LAYOUT_CLASS);
 		document.body.classList.toggle(COLLAPSED_CLASS, collapsed);
 		const wrapper = ensureOutlineContainer();
+		document.getElementById(TITLE_ID).textContent = message.title;
+		document.getElementById(RESIZER_ID).title = message.resize;
 		const list = wrapper.querySelector("#" + LIST_ID);
 		if (!list) {
 			if (observer) {
 				observer.observe(document.body, {
 					childList: true,
 					subtree: true,
-					attributeFilter: ["data-default-expanded"],
+					attributeFilter: ["data-default-expanded", "data-ui-language"],
 				});
 			}
 			return;
@@ -327,7 +306,7 @@
 			observer.observe(document.body, {
 				childList: true,
 				subtree: true,
-				attributeFilter: ["data-default-expanded"],
+				attributeFilter: ["data-default-expanded", "data-ui-language"],
 			});
 		}
 	}

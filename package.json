@@ -37,13 +37,14 @@
   "main": "./dist/extension.js",
   "contributes": {
     "configuration": {
-      "title": "Markdown Outline",
+      "title": "%configuration.title%",
       "properties": {
         "markdown-outline.defaultExpanded": {
           "type": "boolean",
           "default": true,
           "scope": "window",
-          "description": "Whether the outline panel starts expanded each time a Markdown preview opens."
+          "title": "%configuration.defaultExpanded.title%",
+          "description": "%configuration.defaultExpanded.description%"
         }
       }
     },

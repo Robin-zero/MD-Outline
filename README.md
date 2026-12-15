@@ -15,9 +15,7 @@ A focused VS Code extension that adds an interactive outline panel to **Markdown
 - Toggle the outline with `Esc` while the preview is focused. The hint sits beside the collapse button and underneath the expand button
 - Choose whether the outline starts expanded, enabled by default
 - Manual toggles apply to the current preview. Reopening uses the default-expanded setting
-- Locale-aware labels:
-  - Default: English
-  - Chinese UI when VS Code preview locale is `zh`
+- Outline labels and settings follow the VS Code display language, with Chinese and English available
 
 ## Scope
 

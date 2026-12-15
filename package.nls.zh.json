@@ -1,0 +1,5 @@
+{
+  "configuration.title": "Markdown 大纲",
+  "configuration.defaultExpanded.title": "默认展开",
+  "configuration.defaultExpanded.description": "每次打开 Markdown 预览时是否默认展开大纲面板。"
+}

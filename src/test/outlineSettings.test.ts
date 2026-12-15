@@ -11,16 +11,27 @@ const markdown: MarkdownRendererLike = {
   },
 };
 let defaultExpanded = false;
-appendPreviewSettingsMarker(markdown, () => defaultExpanded);
+let language = "zh-cn";
+appendPreviewSettingsMarker(markdown, () => ({ defaultExpanded, language }));
 
 const preview = { resourceProvider: {} };
 assert.strictEqual(markdown.renderer.render([], {}), html);
 assert.strictEqual(markdown.renderer.render([], {}, {}), html);
 assert.strictEqual(
   markdown.renderer.render([], {}, preview),
-  '<span id="__md-outline-settings" hidden data-default-expanded="false"></span>\n' + html,
+  '<span id="__md-outline-settings" hidden data-default-expanded="false" data-ui-language="zh"></span>\n' + html,
 );
 
 defaultExpanded = true;
-assert.match(markdown.renderer.render([], {}, preview), /data-default-expanded="true"/);
+for (const languageCode of ["zh-tw", "zh-hans", "ZH"]) {
+  language = languageCode;
+  assert.match(markdown.renderer.render([], {}, preview), /data-ui-language="zh"/);
+}
+for (const languageCode of ["en", "en-us", "ja", ""]) {
+  language = languageCode;
+  assert.match(
+    markdown.renderer.render([], {}, preview),
+    /data-default-expanded="true" data-ui-language="en"/,
+  );
+}
 console.log("outlineSettings.test passed");

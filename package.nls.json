@@ -1,0 +1,5 @@
+{
+  "configuration.title": "Markdown Outline",
+  "configuration.defaultExpanded.title": "Default Expanded",
+  "configuration.defaultExpanded.description": "Whether the outline panel starts expanded each time a Markdown preview opens."
+}
