@@ -6,6 +6,7 @@
 	const TOGGLE_ID = "__md-outline-toggle";
 	const RESIZER_ID = "__md-outline-resizer";
 	const LIST_ID = "__md-outline-list";
+	const HEADING_TOOLTIP_ID = "__md-outline-heading-tooltip";
 	const LAYOUT_CLASS = "md-outline-visible";
 	const COLLAPSED_CLASS = "md-outline-collapsed";
 	const ACTIVE_CLASS = "md-outline-active";
@@ -47,6 +48,7 @@
 	let collapsed = false;
 	let defaultExpanded;
 	let shortcutAnimation;
+	let headingTooltip;
 	const message = MESSAGES[resolveLocale()];
 
 	function resolveLocale() {
@@ -85,6 +87,7 @@
 	}
 
 	function toggleCollapsed() {
+		hideHeadingTooltip();
 		collapsed = !collapsed;
 		document.body.classList.toggle(COLLAPSED_CLASS, collapsed);
 		updateToggleLabel();
@@ -184,7 +187,31 @@
 		return (heading.textContent || "").trim();
 	}
 
+	function showHeadingTooltip(button, text) {
+		// 原生 title 由宿主绘制，改在 Webview 内显示以避开侧栏裁剪。
+		headingTooltip.firstChild.data = text;
+		headingTooltip.hidden = false;
+
+		const anchor = button.getBoundingClientRect();
+		const { width, height } = headingTooltip.getBoundingClientRect();
+		const inset = 8;
+		const gap = 4;
+		const below = anchor.bottom + gap;
+		const top = below + height <= window.innerHeight - inset
+			? below
+			: anchor.top - height - gap;
+		headingTooltip.style.left = Math.max(
+			inset, Math.min(anchor.left, document.documentElement.clientWidth - width - inset),
+		) + "px";
+		headingTooltip.style.top = Math.max(inset, top) + "px";
+	}
+
+	function hideHeadingTooltip() {
+		headingTooltip.hidden = true;
+	}
+
 	function rebuildOutline() {
+		hideHeadingTooltip();
 		if (observer) {
 			observer.disconnect();
 		}
@@ -252,11 +279,14 @@
 			li.className = "md-outline-item md-outline-level-" + level;
 			const button = document.createElement("button");
 			button.className = "md-outline-btn";
-			button.title = text;
+			button.type = "button";
 
 			const badge = document.createElement("span");
 			badge.className = "md-outline-badge";
-			badge.textContent = "H" + level;
+			badge.textContent = "H";
+			const badgeLevel = document.createElement("sub");
+			badgeLevel.textContent = String(level);
+			badge.appendChild(badgeLevel);
 
 			const label = document.createElement("span");
 			label.className = "md-outline-text";
@@ -266,7 +296,16 @@
 
 			button.appendChild(badge);
 			button.appendChild(label);
+			button.addEventListener("mouseenter", () => showHeadingTooltip(button, text));
+			button.addEventListener("mouseleave", hideHeadingTooltip);
+			button.addEventListener("focus", () => {
+				if (button.matches(":focus-visible")) {
+					showHeadingTooltip(button, text);
+				}
+			});
+			button.addEventListener("blur", hideHeadingTooltip);
 			button.addEventListener("click", () => {
+				hideHeadingTooltip();
 				heading.scrollIntoView({
 					behavior: "smooth",
 					block: "start",
@@ -475,15 +514,26 @@
 
 	function start() {
 		setOutlineWidth(parseStoredWidth());
+		headingTooltip = document.createElement("div");
+		headingTooltip.id = HEADING_TOOLTIP_ID;
+		headingTooltip.hidden = true;
+		headingTooltip.setAttribute("aria-hidden", "true");
+		// 更新文本节点，避免大纲的 MutationObserver 把提示更新当成正文变化。
+		headingTooltip.appendChild(document.createTextNode(""));
+		document.body.appendChild(headingTooltip);
 		rebuildOutline();
 
 		document.addEventListener("keydown", handleKeydown);
 		// 滚动事件不冒泡，用捕获阶段监听以覆盖窗口与内部滚动容器
-		window.addEventListener("scroll", () => scheduleActiveUpdate(), {
+		const handleViewportChange = () => {
+			hideHeadingTooltip();
+			scheduleActiveUpdate();
+		};
+		window.addEventListener("scroll", handleViewportChange, {
 			capture: true,
 			passive: true,
 		});
-		window.addEventListener("resize", () => scheduleActiveUpdate(), {
+		window.addEventListener("resize", handleViewportChange, {
 			passive: true,
 		});
 	}

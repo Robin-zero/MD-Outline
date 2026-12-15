@@ -158,14 +158,21 @@ body.md-outline-resizing #__md-outline-resizer {
   background: var(--vscode-list-activeSelectionBackground);
 }
 
-.md-outline-item.md-outline-active .md-outline-badge {
-  /* 固定不收缩并禁止换行：层级 1/2 为粗体，"H1" 在 14px 宽度下会被压缩成两行 */
-  flex: 0 0 auto;
-  min-width: 18px;
-  white-space: nowrap;
-  font-size: 10px;
-  line-height: 1;
+.md-outline-badge {
+  position: relative;
+  flex: 0 0 1.45em;
+  font-size: 14px;
+  line-height: 1.2;
   opacity: 0.86;
+}
+
+.md-outline-badge sub {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  font-size: 0.65em;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -177,6 +184,25 @@ body.md-outline-resizing #__md-outline-resizer {
   text-overflow: ellipsis;
   font-size: 14px;
   line-height: 1.2;
+}
+
+#__md-outline-heading-tooltip {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding: 5px 8px;
+  border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-panel-border));
+  border-radius: 4px;
+  background: var(--vscode-editorHoverWidget-background, #252526);
+  color: var(--vscode-editorHoverWidget-foreground, #eee);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
 }
 
 .md-outline-level-1 {
