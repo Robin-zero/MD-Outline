@@ -10,7 +10,6 @@
 	const ACTIVE_CLASS = "md-outline-active";
 	const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6";
 	const STORAGE_KEY_WIDTH = "md-outline-width";
-	const STORAGE_KEY_COLLAPSED = "md-outline-collapsed";
 	const SETTINGS_ID = "__md-outline-settings";
 	const DEFAULT_WIDTH = 320;
 	const MIN_WIDTH = 220;
@@ -128,20 +127,10 @@
 		);
 	}
 
-	function isCollapsed() {
-		const stored = localStorage.getItem(STORAGE_KEY_COLLAPSED);
-		if (stored === null) {
-			return !defaultExpanded;
-		}
-		return stored === "1";
-	}
-
 	function setCollapsed(collapsed) {
 		if (collapsed) {
-			localStorage.setItem(STORAGE_KEY_COLLAPSED, "1");
 			document.body.classList.add(COLLAPSED_CLASS);
 		} else {
-			localStorage.setItem(STORAGE_KEY_COLLAPSED, "0");
 			document.body.classList.remove(COLLAPSED_CLASS);
 		}
 		updateToggleLabel();
@@ -501,7 +490,7 @@
 	function initializeState() {
 		setOutlineWidth(parseStoredWidth());
 		readPreviewSettings();
-		if (isCollapsed()) {
+		if (!defaultExpanded) {
 			document.body.classList.add(COLLAPSED_CLASS);
 		} else {
 			document.body.classList.remove(COLLAPSED_CLASS);

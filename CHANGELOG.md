@@ -7,6 +7,11 @@
 - Added a setting to start the outline expanded, enabled by default.
 - Added a shortcut recorder for the collapse / expand shortcut, defaulting to `Esc`.
 
+### Fixed
+
+- Reopening a Markdown preview now follows the default-expanded setting instead of a previously toggled state.
+- Recording a shortcut updates the setting scope used by the active preview and refreshes the preview.
+
 [中文变更日志（Simplified Chinese）](./CHANGELOG.zh-CN.md)
 
 All notable changes to this project will be documented in this file.

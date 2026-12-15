@@ -3,14 +3,12 @@ import {
   appendPreviewSettingsMarker,
   DEFAULT_TOGGLE_SHORTCUT,
   formatRecordedShortcut,
+  resolveShortcutConfigTarget,
   ShortcutModifiers,
 } from "./outlineSettings";
 
 const SHORTCUT_SETTING = "markdown-outline.toggleShortcut";
-
-interface MarkdownRenderEnvironment {
-  currentDocument?: vscode.Uri;
-}
+let lastPreviewResource: vscode.Uri | undefined;
 
 type ShortcutRecorderMessage =
   | {
@@ -27,12 +25,35 @@ export function extendMarkdownIt(markdown: {
   renderer: { render: (...args: any[]) => string };
 }): void {
   appendPreviewSettingsMarker(markdown, (document) => {
-    const configuration = vscode.workspace.getConfiguration("markdown-outline", document as vscode.Uri | undefined);
+    lastPreviewResource = document instanceof vscode.Uri ? document : undefined;
+    const configuration = vscode.workspace.getConfiguration(
+      "markdown-outline",
+      lastPreviewResource,
+    );
     return {
       defaultExpanded: configuration.get<boolean>("defaultExpanded", true),
       toggleShortcut: configuration.get<string>("toggleShortcut", DEFAULT_TOGGLE_SHORTCUT),
     };
   });
+}
+
+function updateShortcutSetting(shortcut: string): Thenable<void> {
+  const resource =
+    lastPreviewResource ?? vscode.window.activeTextEditor?.document.uri;
+  const configuration = vscode.workspace.getConfiguration("markdown-outline", resource);
+  const target = resolveShortcutConfigTarget(configuration.inspect("toggleShortcut"));
+  const configurationTarget =
+    target === "workspaceFolder"
+      ? vscode.ConfigurationTarget.WorkspaceFolder
+      : target === "workspace"
+        ? vscode.ConfigurationTarget.Workspace
+        : vscode.ConfigurationTarget.Global;
+
+  return configuration.update(
+    "toggleShortcut",
+    shortcut,
+    configurationTarget,
+  );
 }
 
 function createRecorderHtml(webview: vscode.Webview, extensionUri: vscode.Uri): string {
@@ -112,10 +133,7 @@ function registerShortcutRecorder(context: vscode.ExtensionContext): void {
           return;
         }
 
-        await vscode.workspace
-          .getConfiguration()
-          .update(SHORTCUT_SETTING, shortcut, vscode.ConfigurationTarget.Global);
-        await vscode.commands.executeCommand("markdown.preview.refresh");
+        await updateShortcutSetting(shortcut);
         panel.dispose();
       }, undefined, context.subscriptions);
 
@@ -124,14 +142,7 @@ function registerShortcutRecorder(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("markdown-outline.resetToggleShortcut", async () => {
-      await vscode.workspace
-        .getConfiguration()
-        .update(
-          SHORTCUT_SETTING,
-          DEFAULT_TOGGLE_SHORTCUT,
-          vscode.ConfigurationTarget.Global,
-        );
-      await vscode.commands.executeCommand("markdown.preview.refresh");
+      await updateShortcutSetting(DEFAULT_TOGGLE_SHORTCUT);
     }),
   );
 

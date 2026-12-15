@@ -5,6 +5,7 @@ import {
   formatRecordedShortcut,
   matchesToggleShortcut,
   parseToggleShortcut,
+  resolveShortcutConfigTarget,
   shouldStartCollapsed,
 } from "../outlineSettings";
 
@@ -61,12 +62,20 @@ function run(): void {
     ),
     false,
   );
-  assert.strictEqual(shouldStartCollapsed(null, true), false);
-  assert.strictEqual(shouldStartCollapsed(null, false), true);
-  assert.strictEqual(shouldStartCollapsed("1", true), true);
-  assert.strictEqual(shouldStartCollapsed("0", false), false);
+  assert.strictEqual(shouldStartCollapsed(true), false);
+  assert.strictEqual(shouldStartCollapsed(false), true);
+  assert.strictEqual(
+    resolveShortcutConfigTarget({ globalValue: "Escape", workspaceValue: "Ctrl+X" }),
+    "workspace",
+  );
+  assert.strictEqual(
+    resolveShortcutConfigTarget({ globalValue: "Escape", workspaceFolderValue: "Ctrl+X" }),
+    "workspaceFolder",
+  );
+  assert.strictEqual(resolveShortcutConfigTarget(undefined), "global");
 
   let renderedDocument: string | undefined;
+  let settings = { defaultExpanded: false, toggleShortcut: "Ctrl+Shift+K\"&" };
   const markdown = {
     renderer: {
       render: (_tokens: unknown[], _options: unknown, _environment: unknown) =>
@@ -75,13 +84,19 @@ function run(): void {
   };
   appendPreviewSettingsMarker(markdown, (document) => {
     renderedDocument = document as string | undefined;
-    return { defaultExpanded: false, toggleShortcut: "Ctrl+Shift+K\"&" };
+    return settings;
   });
   assert.strictEqual(
     markdown.renderer.render([], {}, { currentDocument: "file:///notes.md" }),
     '<h1>Heading</h1><span id="__md-outline-settings" hidden data-default-expanded="false" data-toggle-shortcut="Ctrl+Shift+K&quot;&amp;"></span>',
   );
   assert.strictEqual(renderedDocument, "file:///notes.md");
+
+  settings = { defaultExpanded: true, toggleShortcut: "Alt+M" };
+  assert.match(
+    markdown.renderer.render([], {}, { currentDocument: "file:///notes.md" }),
+    /data-default-expanded="true" data-toggle-shortcut="Alt\+M"/,
+  );
 }
 
 run();

@@ -54,11 +54,13 @@
         "markdown-outline.defaultExpanded": {
           "type": "boolean",
           "default": true,
-          "description": "Whether the outline panel starts expanded when no previous state has been saved."
+          "scope": "window",
+          "description": "Whether the outline panel starts expanded each time a Markdown preview opens."
         },
         "markdown-outline.toggleShortcut": {
           "type": "string",
           "default": "Escape",
+          "scope": "window",
           "description": "Shortcut used to expand or collapse the outline panel.",
           "markdownDescription": "Use [Record shortcut](command:markdown-outline.recordToggleShortcut) to capture a shortcut. Use [Reset shortcut](command:markdown-outline.resetToggleShortcut) to restore `Escape`.",
           "pattern": "^(?:(?:Ctrl|Alt|Shift|Meta)\\+)*[^+]+$"

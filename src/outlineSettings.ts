@@ -11,6 +11,26 @@ export interface ParsedShortcut extends ShortcutModifiers {
   key: string;
 }
 
+export type ShortcutConfigTarget = "global" | "workspace" | "workspaceFolder";
+
+export interface ShortcutConfigValues {
+  workspaceFolderValue?: unknown;
+  workspaceValue?: unknown;
+  globalValue?: unknown;
+}
+
+export function resolveShortcutConfigTarget(
+  values: ShortcutConfigValues | undefined,
+): ShortcutConfigTarget {
+  if (values?.workspaceFolderValue !== undefined) {
+    return "workspaceFolder";
+  }
+  if (values?.workspaceValue !== undefined) {
+    return "workspace";
+  }
+  return "global";
+}
+
 export interface MarkdownRendererLike {
   renderer: {
     render: (...args: any[]) => string;
@@ -106,12 +126,6 @@ export function matchesToggleShortcut(
   );
 }
 
-export function shouldStartCollapsed(
-  storedValue: string | null,
-  defaultExpanded: boolean,
-): boolean {
-  if (storedValue === null) {
-    return !defaultExpanded;
-  }
-  return storedValue === "1";
+export function shouldStartCollapsed(defaultExpanded: boolean): boolean {
+  return !defaultExpanded;
 }
