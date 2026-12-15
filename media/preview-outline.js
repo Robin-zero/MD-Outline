@@ -46,6 +46,7 @@
 	let pinTimer = null;
 	let collapsed = false;
 	let defaultExpanded;
+	let shortcutAnimation;
 	const message = MESSAGES[resolveLocale()];
 
 	function resolveLocale() {
@@ -87,6 +88,16 @@
 		collapsed = !collapsed;
 		document.body.classList.toggle(COLLAPSED_CLASS, collapsed);
 		updateToggleLabel();
+		shortcutAnimation?.cancel();
+		if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			shortcutAnimation = document.getElementById(SHORTCUT_ID).animate(
+				[
+					{ opacity: 0.3, transform: collapsed ? "translateY(-4px)" : "translateX(4px)" },
+					{ opacity: 1, transform: "none" },
+				],
+				{ duration: 150, easing: "ease-out" },
+			);
+		}
 		// 收起时列表不可见，展开后需要重新计算当前章节高亮
 		scheduleActiveUpdate();
 	}

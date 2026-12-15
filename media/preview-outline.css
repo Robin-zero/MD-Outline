@@ -4,6 +4,7 @@
 }
 
 #__md-outline-wrapper {
+  --md-outline-scrollbar-thumb: transparent;
   position: fixed;
   top: 0;
   right: 0;
@@ -11,11 +12,28 @@
   width: var(--md-outline-width);
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-outline-scrollbar-thumb) transparent;
   box-sizing: border-box;
   border-left: 1px solid var(--vscode-panel-border);
   background: color-mix(in srgb, var(--vscode-editor-background) 90%, #000 10%);
   color: var(--vscode-editor-foreground);
   z-index: 999;
+}
+
+#__md-outline-wrapper:hover,
+#__md-outline-wrapper:has(:focus-visible) {
+  --md-outline-scrollbar-thumb: var(--vscode-scrollbarSlider-background, #777);
+}
+
+/* 旧版 Chromium 使用伪元素显示同样的滚动条。 */
+#__md-outline-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+#__md-outline-wrapper::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--md-outline-scrollbar-thumb);
 }
 
 body.md-outline-visible .markdown-body {
@@ -196,14 +214,20 @@ body.md-outline-visible.md-outline-collapsed #__md-outline-wrapper {
 }
 
 body.md-outline-visible.md-outline-collapsed #__md-outline-title,
-body.md-outline-visible.md-outline-collapsed #__md-outline-shortcut,
 body.md-outline-visible.md-outline-collapsed #__md-outline-list {
   display: none;
 }
 
 body.md-outline-visible.md-outline-collapsed #__md-outline-header {
+  flex-direction: column;
   justify-content: center;
+  gap: 4px;
   padding: 8px 4px;
+}
+
+body.md-outline-visible.md-outline-collapsed #__md-outline-shortcut {
+  order: 1;
+  margin-left: 0;
 }
 
 body.md-outline-visible.md-outline-collapsed #__md-outline-toggle {

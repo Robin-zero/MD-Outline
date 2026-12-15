@@ -5,7 +5,8 @@
 ### Added
 
 - Added a setting to start the outline expanded, enabled by default.
-- The collapse button shows the `Esc` shortcut.
+- The `Esc` hint animates between the left of the collapse button and below the expand button.
+- Long outlines show a thin scrollbar on hover or keyboard focus.
 
 ### Fixed
 
